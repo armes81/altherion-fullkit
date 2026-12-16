@@ -1,0 +1,2060 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portale Governativo di Altherion</title>
+<style>
+:root{--navy:#14243a;--blue:#24558a;--gold:#c7a45a;--bg:#f3f5f8;--ink:#1d2938;--muted:#667386;--line:#dce2e9;--green:#24744d;--red:#a63d3d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.shell{display:flex;min-height:100vh}
+.side{width:255px;background:var(--navy);color:#fff;padding:22px 15px;flex-shrink:0}
+.brand{padding:7px 10px 22px;border-bottom:1px solid #ffffff25;margin-bottom:16px}
+.brand b{display:block;font-size:17px;letter-spacing:.04em}
+.brand small{color:#c8d3e1}
+.nav button{display:block;width:100%;text-align:left;background:transparent;color:#dce5ef;border:0;padding:11px 12px;border-radius:8px;margin:3px 0;cursor:pointer;font:inherit}
+.nav button.active,.nav button:hover{background:#ffffff18;color:#fff}
+.main{flex:1;min-width:0}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:14px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top strong{color:var(--navy)}
+.content{padding:26px;max-width:1400px;margin:auto}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:20px}
+.pagehead h1{margin:0 0 5px;font-size:25px;color:var(--navy)}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:16px 0 22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px;box-shadow:0 2px 8px #15243a08}
+.metric{font-size:27px;font-weight:750;color:var(--navy);margin-top:5px}
+.card h3{margin:0 0 12px;color:var(--navy)}
+.btn{border:0;border-radius:8px;background:var(--blue);color:white;padding:9px 14px;font-weight:650;cursor:pointer}
+.btn.secondary{background:#e8edf3;color:var(--navy)}
+.btn.danger{background:#a63d3d}
+.btn.success{background:#24744d}
+.btn.gold{background:#98752f}
+.btn.small{padding:5px 9px;font-size:12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.field label{display:block;font-size:13px;font-weight:650;margin-bottom:5px;color:#405066}
+.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid #cfd7e1;border-radius:7px;background:#fff;font:inherit}
+.field textarea{min-height:75px}
+.field.full{grid-column:1/-1}
+.tablewrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f7f9fb;color:#536176;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:3px 8px;border-radius:99px;background:#edf1f5;color:#46566b;font-size:12px;font-weight:650}
+.pill.green{background:#e5f4eb;color:#216b45}
+.pill.red{background:#fae9e9;color:#9a3434}
+.pill.gold{background:#f8f0dc;color:#86651f}
+.notice{padding:12px 14px;border-radius:9px;background:#edf3fa;border-left:4px solid var(--blue);margin:12px 0}
+.notice.warn{background:#fff6e6;border-color:var(--gold)}
+.hidden{display:none!important}
+.modalback{position:fixed;inset:0;background:#101b2c88;display:flex;align-items:center;justify-content:center;padding:15px;z-index:10}
+.modal{background:#fff;border-radius:13px;padding:22px;width:min(760px,100%);max-height:90vh;overflow:auto}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modalhead h2{margin:0;color:var(--navy)}
+.close{border:0;background:#edf1f5;border-radius:7px;padding:6px 10px;cursor:pointer}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+.login{max-width:430px;margin:8vh auto;padding:28px}
+.login h1{color:var(--navy)}
+.foot{padding:18px 26px;color:#718096;font-size:12px}
+@media(max-width:760px){
+.shell{display:block}.side{width:100%;padding:12px}
+.brand{padding:4px 8px 10px;margin-bottom:8px}
+.nav{display:flex;overflow:auto;gap:4px}
+.nav button{white-space:nowrap;width:auto;padding:8px}
+.content{padding:16px}.top{padding:12px 16px}.pagehead{display:block}
+.pagehead .actions{margin-top:12px}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="login" class="card login">
+  <div class="brand" style="background:var(--navy);color:white;border-radius:9px;padding:17px">
+    <b>PORTALE GOVERNATIVO</b><small>Repubblica di Altherion</small>
+  </div>
+  <h1>Accesso istituzionale</h1>
+  <p class="muted">MODALITÀ TEST LOCALE: usa le password dei profili qui sotto. Tutte le registrazioni restano salvate in questo browser e sono visibili passando da un dipartimento all’altro sullo stesso dispositivo.</p>
+  <div class="field">
+    <label>Profilo</label>
+    <select id="loginRole" onchange="updateDirectorActivityOptions()">
+      <option value="admin">Amministrazione</option>
+      <option value="labor">Dipartimento del Lavoro</option>
+      <option value="finance">Dipartimento Finanze</option>
+      <option value="director">Direttore attività</option>
+    </select>
+  </div>
+  <div class="notice" id="directorLoginHint" style="display:none">Inserisci la password personale consegnata dal Dipartimento delle Finanze. Il portale riconoscerà automaticamente la tua attività.</div>
+  <div class="field" style="margin:12px 0">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Inserisci la password">
+  </div>
+  <button class="btn" style="width:100%" onclick="window.handlePortalLogin()">Accedi al portale</button>
+  <p class="muted" style="font-size:12px">Accesso di prova locale. Queste password servono solo per testare il portale: non pubblicare questa versione con le credenziali demo.</p>
+</div>
+
+<div id="app" class="shell hidden">
+  <aside class="side">
+    <div class="brand"><b>PORTALE GOVERNATIVO</b><small>ALTHERION · Sistema amministrativo</small></div>
+    <div class="nav" id="nav"></div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <strong id="topTitle">Altherion</strong>
+      <span>
+        <span id="syncStatus" class="pill gold">Modalità test locale</span>
+        <span id="roleLabel" class="pill"></span>
+        <button class="btn secondary small" onclick="logout()">Esci</button>
+      </span>
+    </header>
+    <div class="content" id="view"></div>
+    <div class="foot">Portale Governativo di Altherion · Modalità test locale · Dati conservati in questo browser</div>
+  </main>
+</div>
+<div id="modalHost"></div>
+
+<script>
+'use strict';
+
+const KEY='altherion_portal_v4';
+const DEFAULT_STATE={
+  activities:[],employees:[],unemployed:[],jobs:[],offers:[],taxes:[],
+  payrollRequests:[],
+  rates:{
+    'Locali':7,'Concessionario':8,'Tabaccheria':8,'Meccanico':9,
+    'Concessionario con meccanico integrato':10,
+    'Negozio di erba legale (Dispensary)':9,
+    'Sede gestore passaggi veicoli':10
+  },
+  collections:[],payslips:[],workHours:[]
+};
+
+function normalizeState(x){
+  const d={...DEFAULT_STATE,...(x||{})};
+  for(const k of ['activities','unemployed','jobs','offers','taxes','payrollRequests','collections','payslips','workHours','employees']){
+    d[k]=Array.isArray(d[k])?[...d[k]]:[];
+  }
+  d.activities=d.activities.map((a,i)=>({...a,id:a.id||('ACT-'+String(i+1).padStart(4,'0'))}));
+  d.rates={...DEFAULT_STATE.rates,...(d.rates||{})};
+  return d;
+}
+
+function readStoredState(){
+  try{
+    return normalizeState(
+      JSON.parse(localStorage.getItem(KEY)||'null')||
+      JSON.parse(localStorage.getItem('altherion_portal_v3')||'null')||
+      DEFAULT_STATE
+    );
+  }catch(error){
+    console.error('Archivio locale non leggibile:',error);
+    return normalizeState(DEFAULT_STATE);
+  }
+}
+
+let state=readStoredState();
+let role='admin',page='dashboard',currentActivityId='';
+let cloud=null,cloudUser=null,cloudTimer=null,cloudPoll=null,cloudUpdatedAt=null,cloudSyncBusy=false;
+let localTestMode=false;
+let newlyGeneratedDirectorPassword='';
+let testDate=localStorage.getItem('altherion_test_date')||'';
+
+const LOCAL_TEST_PASSWORDS={
+  admin:'Governo81.',
+  labor:'Lavoro26',
+  finance:'Finanze26',
+  director:'Locali26'
+};
+
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const validIndex=(arr,i)=>Number.isInteger(Number(i))&&Number(i)>=0&&Number(i)<arr.length;
+const isValidNumber=n=>Number.isFinite(Number(n))&&Number(n)>=0;
+
+function makeId(prefix='REC'){
+  return prefix+'-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9));
+}
+
+function appNow(){
+  if(!testDate)return new Date();
+  const match=String(testDate).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!match)return new Date();
+  const d=new Date(+match[1],+match[2]-1,+match[3],12,0,0,0);
+  return Number.isNaN(d.getTime())?new Date():d;
+}
+
+function localDateInput(date=appNow()){
+  const d=new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function parseLocalDate(value){
+  const m=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m)return null;
+  const d=new Date(+m[1],+m[2]-1,+m[3],12,0,0,0);
+  return d.getFullYear()===+m[1]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[3]?d:null;
+}
+
+function safeDateLabel(v){
+  if(!v)return '—';
+  const date=parseLocalDate(String(v).slice(0,10));
+  if(date)return date.toLocaleDateString('it-IT');
+  const parsed=new Date(v);
+  return Number.isNaN(parsed.getTime())?'—':parsed.toLocaleDateString('it-IT');
+}
+
+function daysSinceDate(value){
+  const start=parseLocalDate(value);
+  if(!start)return 0;
+  const ref=appNow();
+  const today=new Date(ref.getFullYear(),ref.getMonth(),ref.getDate(),12);
+  return Math.max(0,Math.floor((today-start)/86400000));
+}
+
+function currentActivity(){
+  return state.activities.find(a=>a.id===currentActivityId)||null;
+}
+
+function isOwnActivity(record){
+  if(role!=='director')return true;
+  const a=currentActivity();
+  if(!a||!record)return false;
+  return record.activityId?record.activityId===a.id:record.activity===a.name;
+}
+
+function requireRole(...allowed){
+  if(!allowed.includes(role)){
+    alert('Non hai i permessi per eseguire questa operazione.');
+    return false;
+  }
+  return true;
+}
+
+function activityOptions(){
+  const list=role==='director'?state.activities.filter(a=>a.id===currentActivityId):state.activities;
+  return list.map(a=>`<option value="${esc(a.id)}">${esc(a.name)} — ${esc(a.category)}</option>`).join('');
+}
+
+function updateDirectorActivityOptions(){
+  const hint=$('directorLoginHint');
+  if(hint)hint.style.display=$('loginRole')?.value==='director'?'block':'none';
+}
+function generateDirectorPassword(){
+  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+  const bytes=new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes,b=>alphabet[b%alphabet.length]).join('');
+}
+function issueDirectorPassword(i){
+  if(!requireRole('finance','admin'))return;
+  if(!validIndex(state.activities,i)){alert('Attività non trovata.');return}
+  const a=state.activities[i];
+  a.directorPassword=generateDirectorPassword();
+  save();
+  modal('Password direttore generata',`
+    <p>Consegna questa password al direttore di <b>${esc(a.name)}</b>.</p>
+    <div class="notice"><b>Attività:</b> ${esc(a.name)}<br><b>Password:</b> <code>${esc(a.directorPassword)}</code></div>
+    <p class="muted">La password permette l’accesso soltanto a questa attività. Conservane una copia prima di chiudere questa finestra.</p>
+    <button class="btn" onclick="navigator.clipboard?.writeText(${JSON.stringify(a.directorPassword)}).then(()=>alert('Password copiata')).catch(()=>alert('Copia non disponibile'))">Copia password</button>`);
+}
+function updateUnemploymentCounters(){
+  const form=document.querySelector('#modalHost form');
+  if(!form)return;
+  const entry=form.elements.cityEntryDate?.value;
+  const last=form.elements.ended?.value;
+  if(form.elements.residence)form.elements.residence.value=entry?daysSinceDate(entry):0;
+  if(form.elements.unemployedDays)form.elements.unemployedDays.value=last?daysSinceDate(last):0;
+}
+
+function recheckUnemploymentRecord(u){
+  u.residence=u.cityEntryDate?daysSinceDate(u.cityEntryDate):Number(u.residence||0);
+  u.unemployedDays=u.ended?daysSinceDate(u.ended):Number(u.unemployedDays||0);
+  const hasWeekly=u.w1!==undefined||u.w2!==undefined||u.w3!==undefined;
+  const total=hasWeekly
+    ?Number(u.w1||0)+Number(u.w2||0)+Number(u.w3||0)
+    :Number(u.threeWeekTotal||0);
+  u.threeWeekTotal=total;
+  u.eligible=u.residence>=15&&u.unemployedDays>=3&&u.ab==='no'&&u.clean==='si'&&Number(u.balance||0)<=10000;
+  u.benefit=(!u.eligible||u.status==='Assunto'||u.status==='Sussidio bloccato')
+    ?0:total<=5000?10000:total<=10000?5000:0;
+  return u;
+}
+
+function cloudConfig(){
+  return window.ALTHERION_CONFIG||{
+    supabaseUrl:'https://gxuwaicdndxhzyrdzitx.supabase.co',
+    supabaseAnonKey:'sb_publishable_JBrIFee7wa6ypu1QVjvP2g_ZN3ggc3_',
+    accounts:{}
+  };
+}
+
+/* Il cloud viene usato solo se esiste anche l'account del profilo scelto.
+   Senza account configurati, il portale resta correttamente in modalità test locale. */
+function cloudReady(chosen){
+  const c=cloudConfig();
+  return !!(
+    window.supabase&&c.supabaseUrl&&c.supabaseAnonKey&&
+    c.accounts&&c.accounts[chosen]&&
+    !String(c.supabaseUrl).includes('INSERISCI')&&
+    !String(c.supabaseAnonKey).includes('INSERISCI')
+  );
+}
+
+function setSyncStatus(text,kind='gold'){
+  $('syncStatus').textContent=text;
+  $('syncStatus').className='pill '+kind;
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify(state));
+  }catch(error){
+    console.error(error);
+    alert('Impossibile salvare i dati nel browser. Lo spazio di archiviazione potrebbe essere esaurito.');
+    return false;
+  }
+  if(cloud&&cloudUser)scheduleCloudSave();
+  return true;
+}
+
+function scheduleCloudSave(){
+  clearTimeout(cloudTimer);
+  cloudTimer=setTimeout(async()=>{
+    if(!cloud||!cloudUser)return;
+    try{
+      cloudSyncBusy=true;
+      const stamp=new Date().toISOString();
+      const {error}=await cloud.from('portal_state').upsert(
+        {id:1,data:state,updated_at:stamp},
+        {onConflict:'id'}
+      );
+      if(error)throw error;
+      cloudUpdatedAt=stamp;
+      setSyncStatus('Sincronizzato','green');
+    }catch(error){
+      console.error(error);
+      setSyncStatus('Errore sincronizzazione','red');
+      alert('Non è stato possibile salvare sul database condiviso. Controlla la connessione.');
+    }finally{
+      cloudSyncBusy=false;
+    }
+  },500);
+}
+
+async function refreshCloudState(){
+  if(!cloud||!cloudUser||cloudSyncBusy)return;
+  try{
+    const {data,error}=await cloud.from('portal_state')
+      .select('data,updated_at').eq('id',1).maybeSingle();
+    if(error)throw error;
+    if(data&&data.updated_at&&(!cloudUpdatedAt||new Date(data.updated_at)>new Date(cloudUpdatedAt))){
+      state=normalizeState(data.data);
+      localStorage.setItem(KEY,JSON.stringify(state));
+      cloudUpdatedAt=data.updated_at;
+      if(!$('app').classList.contains('hidden'))go(page);
+      setSyncStatus('Aggiornato · condiviso','green');
+    }
+  }catch(error){
+    console.error(error);
+    setSyncStatus('Connessione da verificare','red');
+  }
+}
+
+async function handlePortalLogin(){
+  const chosen=$('loginRole').value;
+  const enteredPassword=$('password').value;
+  state=readStoredState();
+
+  if(chosen==='director'){
+    const activity=state.activities.find(a=>a.directorPassword&&a.directorPassword===enteredPassword);
+    if(!activity){
+      alert('Password direttore non valida. Verifica le credenziali consegnate dal Dipartimento delle Finanze.');
+      return;
+    }
+    localTestMode=true;
+    cloud=null;
+    cloudUser=null;
+    role='director';
+    currentActivityId=activity.id;
+    localStorage.setItem(KEY,JSON.stringify(state));
+    $('login').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    $('roleLabel').textContent='Direttore · '+activity.name;
+    setSyncStatus('TEST locale · accesso attività','gold');
+    renderNav();
+    go('employees');
+    return;
+  }
+
+  const config=cloudConfig();
+  if(!cloudReady(chosen)){
+    if(enteredPassword!==LOCAL_TEST_PASSWORDS[chosen]){
+      alert('Password non corretta per il profilo selezionato.');
+      return;
+    }
+    localTestMode=true;
+    cloud=null;
+    cloudUser=null;
+    role=chosen;
+    currentActivityId='';
+    $('login').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    $('roleLabel').textContent={admin:'Amministrazione',labor:'Dipartimento del Lavoro',finance:'Dipartimento Finanze'}[role];
+    setSyncStatus('TEST locale · dati in questo browser','gold');
+    renderNav();
+    go('dashboard');
+    return;
+  }
+
+  try{
+    localTestMode=false;
+    cloud=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey);
+    setSyncStatus('Accesso in corso…','gold');
+    const {data:authData,error:authError}=await cloud.auth.signInWithPassword({email:config.accounts[chosen],password:enteredPassword});
+    if(authError)throw authError;
+    cloudUser=authData.user;
+    role=chosen;
+    currentActivityId='';
+    const {data:row,error:loadError}=await cloud.from('portal_state').select('data,updated_at').eq('id',1).maybeSingle();
+    if(loadError)throw loadError;
+    if(row){state=normalizeState(row.data);cloudUpdatedAt=row.updated_at||new Date().toISOString();}
+    else{
+      state=readStoredState();
+      const stamp=new Date().toISOString();
+      const {error:seedError}=await cloud.from('portal_state').upsert({id:1,data:state,updated_at:stamp},{onConflict:'id'});
+      if(seedError)throw seedError;
+      cloudUpdatedAt=stamp;
+    }
+    localStorage.setItem(KEY,JSON.stringify(state));
+    $('login').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    $('roleLabel').textContent=role==='admin'?'Amministrazione':'Dipartimento del Lavoro';
+    setSyncStatus('Connesso · condiviso','green');
+    renderNav();go('dashboard');
+    if(cloudPoll)clearInterval(cloudPoll);
+    cloudPoll=setInterval(refreshCloudState,10000);
+  }catch(error){
+    console.error(error);
+    if(cloud){try{await cloud.auth.signOut()}catch(_){}}
+    cloudUser=null;cloud=null;
+    setSyncStatus('Accesso non riuscito','red');
+    alert('Accesso non riuscito. Verifica password e configurazione cloud. '+(error.message||''));
+  }
+}
+window.handlePortalLogin = handlePortalLogin;
+async function logout(){
+  if(cloudPoll)clearInterval(cloudPoll);
+  clearTimeout(cloudTimer);
+  if(cloud){
+    try{await cloud.auth.signOut()}catch(error){console.error(error)}
+  }
+  cloudUser=null;
+  cloud=null;
+  localTestMode=false;
+  currentActivityId='';
+  $('app').classList.add('hidden');
+  $('login').classList.remove('hidden');
+  $('password').value='';
+  setSyncStatus('Modalità test locale','gold');
+}
+
+function renderNav(){
+  const items=[
+    ['dashboard','Panoramica','admin finance labor'],
+    ['activities','Registro attività','admin finance'],
+    ['employees','Registro dipendenti','admin labor finance director'],
+    ['unemployed','Registro disoccupati','admin labor'],
+    ['jobs','Centro per l’occupazione','admin labor director'],
+    ['offers','Offerte e rifiuti','admin labor'],
+    ['taxes','Dichiarazione fatturato','admin finance director'],
+    ['payroll','Richieste buste paga','admin labor director'],
+    ['hours','Dichiarazione ore lavorative','admin labor director'],
+    ['payslips','Buste paga dipendenti','admin labor director'],
+    ['settings','Impostazioni','admin finance'],
+    ['testtools','Strumenti modalità test','admin']
+  ];
+  $('nav').innerHTML=items
+    .filter(x=>x[2].split(' ').includes(role))
+    .map(x=>`<button data-page="${x[0]}" onclick="go('${x[0]}')">${x[1]}</button>`)
+    .join('');
+}
+
+function go(p){
+  const pages={
+    dashboard:dashboard,activities:activities,employees:employees,
+    unemployed:unemployed,jobs:jobs,offers:offers,taxes:taxes,
+    payroll:payroll,hours:hours,payslips:payslips,
+    settings:settings,testtools:testTools
+  };
+  if(!pages[p])p='dashboard';
+  page=p;
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
+  $('topTitle').textContent={
+    dashboard:'Panoramica istituzionale',
+    activities:'Registro attività commerciali',
+    employees:'Registro dipendenti',
+    unemployed:'Registro cittadini disoccupati',
+    jobs:'Centro per l’occupazione',
+    offers:'Gestione offerte di lavoro',
+    taxes:'Dichiarazione fatturato',
+    payroll:'Richieste buste paga',
+    hours:'Dichiarazione ore lavorative',
+    payslips:'Buste paga dipendenti',
+    settings:'Impostazioni',
+    testtools:'Strumenti modalità test'
+  }[p];
+  pages[p]();
+}
+
+function metric(label,value,sub=''){
+  return `<div class="card"><div class="muted">${label}</div><div class="metric">${value}</div><small class="muted">${sub}</small></div>`;
+}
+
+function dashboard(){
+  const due=state.taxes.filter(t=>!t.paid).reduce((a,t)=>a+taxCalc(t).total,0);
+  const paid=state.taxes.filter(t=>t.paid).reduce((a,t)=>a+(t.paidTotal||0),0);
+  $('view').innerHTML=`
+    <div class="pagehead"><div><h1>Benvenuto nel Governo di Altherion</h1><div class="muted">Riepilogo dei registri e delle attività amministrative</div></div></div>
+    <div class="grid">
+      ${metric('Attività registrate',state.activities.length)}
+      ${metric('Dipendenti registrati',state.employees.length)}
+      ${metric('Cittadini disoccupati',state.unemployed.filter(u=>u.status==='Disoccupato').length)}
+      ${metric('Posizioni lavorative aperte',state.jobs.filter(j=>j.status==='Aperta').length)}
+      ${metric('Offerte in attesa',state.offers.filter(o=>o.status==='In attesa').length)}
+      ${metric('Tasse da riscuotere',money(due))}
+      ${metric('Tasse incassate',money(paid))}
+    </div>
+    <div class="grid">
+      <div class="card"><h3>Dipartimento del Lavoro</h3><p class="muted">Registra cittadini senza occupazione, calcola il sostegno economico e abbina i candidati alle attività che cercano personale.</p><button class="btn" onclick="go('unemployed')">Apri registro disoccupati</button></div>
+      <div class="card"><h3>Centro per l’occupazione</h3><p class="muted">Le attività pubblicano posizioni aperte. Gli agenti inviano proposte e tracciano accettazioni e rifiuti.</p><button class="btn" onclick="go('jobs')">Apri centro lavoro</button></div>
+      <div class="card"><h3>Economia e Finanze</h3><p class="muted">Gestione completa del registro attività, costi di apertura, licenze, TAX ID e dichiarazioni fiscali settimanali.</p><button class="btn" onclick="go('activities')">Apri registro attività</button></div>
+    </div>`;
+}
+
+const cats=[
+  'Concessionario','Concessionario con meccanico integrato','Meccanico',
+  'Locali','Tabaccheria','Import','Negozio di erba legale (Dispensary)',
+  'Sede gestore passaggi veicoli','Ristorante','Bar','Negozio di abbigliamento',
+  'Market','Farmacia','Palestra','Discoteca','Agenzia immobiliare',
+  'Trasporti','Servizi professionali','Altro'
+];
+
+function activities(){
+  const rows=state.activities.map((a,i)=>`
+    <tr>
+      <td><b>${esc(a.name)}</b><br><small>${esc(a.owner)}</small></td>
+      <td>${esc(a.category)}</td><td>${esc(a.address)}</td><td>${esc(a.taxid)}</td>
+      <td>${money(a.openingFee)}<br><span class="pill ${a.openingPaid?'green':'gold'}">${a.openingPaid?'Pagato':'Da pagare'}</span></td>
+      <td><span class="pill">${esc(a.license)}</span></td>
+      <td><div class="actions">
+        ${role==='finance'&&!a.openingPaid?`<button class="btn small success" onclick="collectOpening(${i})">Incassa apertura</button>`:''}
+        ${role==='admin'||role==='finance'?`<button class="btn small secondary" onclick="activityForm(${i})">Modifica</button>`:''}
+        ${role==='admin'||role==='finance'?`<button class="btn small gold" onclick="issueDirectorPassword(${i})">${a.directorPassword?'Reimposta password':'Genera password direttore'}</button>`:''}
+      </div></td>
+    </tr>`).join('');
+  $('view').innerHTML=`
+    <div class="pagehead"><div><h1>Registro attività commerciali</h1><div class="muted">Anagrafiche, TAX ID, licenze e costi di apertura</div></div>
+      ${role==='admin'||role==='finance'?'<button class="btn" onclick="activityForm()">+ Registra attività</button>':''}
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Attività / Titolare</th><th>Categoria</th><th>Indirizzo</th><th>TAX ID</th><th>Costo apertura</th><th>Licenza</th><th>Azioni</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="7" class="empty">Nessuna attività registrata</td></tr>'}</tbody></table></div>`;
+}
+
+function activityForm(i=null){
+  if(!requireRole('admin','finance'))return;
+  if(i!==null&&!validIndex(state.activities,i)){alert('Attività non trovata.');return}
+  const a=i===null?{}:state.activities[i];
+  modal(i===null?'Registra nuova attività':'Modifica attività',`
+    <form onsubmit="saveActivity(event,${i===null?'null':i})">
+      <div class="formgrid">
+        <div class="field"><label>Nome titolare</label><input name="first" value="${esc(a.first||'')}" required></div>
+        <div class="field"><label>Cognome titolare</label><input name="last" value="${esc(a.last||'')}" required></div>
+        <div class="field"><label>Data di nascita</label><input name="dob" type="date" value="${esc(a.dob||'')}" required></div>
+        <div class="field"><label>Data di apertura</label><input name="opened" type="date" value="${esc(a.opened||'')}" required></div>
+        <div class="field"><label>Nome del locale / attività</label><input name="name" value="${esc(a.name||'')}" required></div>
+        <div class="field"><label>Categoria commerciale</label><select name="category">${cats.map(c=>`<option ${a.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="field"><label>Civico / indirizzo del locale</label><input name="address" value="${esc(a.address||'')}" required></div>
+        <div class="field"><label>Costo di apertura (USD)</label><input name="openingFee" type="number" min="0" step="0.01" value="${Number(a.openingFee||0)}" required></div>
+      </div>
+      <div class="notice">TAX ID e licenza vengono generati automaticamente alla prima registrazione e conservati in modifica.</div>
+      <button class="btn">${i===null?'Salva attività':'Salva modifiche'}</button>
+    </form>`);
+}
+
+function saveActivity(e,i=null){
+  e.preventDefault();
+  if(!requireRole('admin','finance'))return;
+  if(i!==null&&!validIndex(state.activities,i)){alert('Attività non trovata.');return}
+  const f=new FormData(e.target);
+  const first=String(f.get('first')||'').trim();
+  const last=String(f.get('last')||'').trim();
+  const name=String(f.get('name')||'').trim();
+  const address=String(f.get('address')||'').trim();
+  const fee=Number(f.get('openingFee'));
+  if(!first||!last||!name||!address||!isValidNumber(fee)){alert('Controlla i dati inseriti.');return}
+  const seed=(first+last+name+address).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(i===null){
+    const n=state.activities.length+1;
+    state.activities.push({
+      id:makeId('ACT'),owner:first+' '+last,first,last,
+      dob:f.get('dob'),opened:f.get('opened'),name,
+      category:f.get('category'),address,openingFee:fee,openingPaid:false,
+      taxid:'AL-'+seed.slice(0,8)+'-'+String(n).padStart(3,'0'),
+      license:'LIC-'+seed.slice(-6)+'-'+String(n).padStart(3,'0'),
+      directorPassword:generateDirectorPassword()
+    });
+    newlyGeneratedDirectorPassword=state.activities[state.activities.length-1].directorPassword;
+  }else{
+    const old=state.activities[i],oldName=old.name,activityId=old.id;
+    Object.assign(old,{
+      owner:first+' '+last,first,last,dob:f.get('dob'),opened:f.get('opened'),
+      name,category:f.get('category'),address,openingFee:fee
+    });
+    for(const group of ['employees','jobs','taxes','payrollRequests','workHours','payslips']){
+      for(const rec of state[group]){
+        if(rec.activityId===activityId||(!rec.activityId&&rec.activity===oldName)){
+          rec.activityId=activityId;
+          rec.activity=name;
+        }
+      }
+    }
+  }
+  save();
+  updateDirectorActivityOptions();
+  closeModal();
+  if(i===null&&newlyGeneratedDirectorPassword){
+    const created=state.activities[state.activities.length-1];
+    const issued=newlyGeneratedDirectorPassword;
+    newlyGeneratedDirectorPassword='';
+    modal('Attività registrata · Password direttore',`
+      <p>Consegna al direttore le credenziali per <b>${esc(created.name)}</b>.</p>
+      <div class="notice"><b>Attività:</b> ${esc(created.name)}<br><b>Password personale:</b> <code>${esc(issued)}</code></div>
+      <p class="muted">La password è associata esclusivamente a questa attività. Copiala e consegnala al direttore: non sarà mostrata nuovamente in chiaro.</p>
+      <button class="btn" onclick="navigator.clipboard?.writeText(${JSON.stringify(issued)}).then(()=>alert('Password copiata')).catch(()=>alert('Copia non disponibile'))">Copia password</button>`);
+  }
+  activities();
+}
+
+function collectOpening(i){
+  if(!requireRole('finance'))return;
+  if(!validIndex(state.activities,i)){alert('Attività non trovata.');return}
+  const a=state.activities[i];
+  if(a.openingPaid){alert('Il costo di apertura risulta già incassato.');return}
+  a.openingPaid=true;
+  state.collections.push({
+    id:makeId('COLL'),type:'Costo apertura',activity:a.name,
+    activityId:a.id,amount:Number(a.openingFee||0),date:appNow().toISOString()
+  });
+  save();
+  activities();
+}
+
+function findEmployeeForActivity(activityId,employeeId,employeeName){
+  if(employeeId){
+    const byId=state.employees.find(e=>e.id===employeeId&&e.activityId===activityId);
+    if(byId)return byId;
+  }
+  const normalized=String(employeeName||'').trim().toLocaleLowerCase('it-IT');
+  if(!normalized)return null;
+  return state.employees.find(e=>
+    e.activityId===activityId&&
+    (String(e.first||'')+' '+String(e.last||'')).trim().toLocaleLowerCase('it-IT')===normalized
+  )||null;
+}
+function employeeHourlyRate(employee){
+  return Number(employee?.hourlyRate||0);
+}
+function taxRateForActivity(activity,existingTax=null){
+  const configured=state.rates?.[activity?.category];
+
+  if(
+    configured!==undefined &&
+    configured!==null &&
+    configured!==''
+  ){
+    const n=Number(configured);
+    if(Number.isFinite(n)&&n>=0)return n;
+  }
+
+  const previous=Number(existingTax?.rate);
+
+  if(
+    existingTax?.rate!==undefined &&
+    existingTax?.rate!==null &&
+    Number.isFinite(previous) &&
+    previous>=0
+  ){
+    return previous;
+  }
+
+  return 0;
+}
+function overtimeHourlyRate(employee){
+  return employeeHourlyRate(employee)*1.75;
+}
+function payrollRequestEmployeeChanged(){
+  const form=document.querySelector('#modalHost form');
+  if(!form)return;
+  const employeeId=form.elements.namedItem('employeeId')?.value||'';
+  const emp=state.employees.find(e=>e.id===employeeId&&e.activityId===currentActivityId);
+  const regularRateField=form.elements.namedItem('regularRate');
+  if(regularRateField)regularRateField.value=emp?employeeHourlyRate(emp).toFixed(2):'';
+  previewPayrollRequest();
+}
+function previewPayrollRequest(){
+  const form=document.querySelector('#modalHost form');
+  if(!form)return;
+  const employeeId=form.elements.namedItem('employeeId')?.value||'';
+  const emp=state.employees.find(e=>e.id===employeeId&&e.activityId===currentActivityId);
+  const regularHours=Number(form.elements.namedItem('regularHours')?.value||0);
+  const extraHours=Number(form.elements.namedItem('extraHours')?.value||0);
+  const employeeField=form.elements.namedItem('employee');
+  const regularRateField=form.elements.namedItem('regularRate');
+  const overtimeRateField=form.elements.namedItem('overtimeRate');
+  const amountField=form.elements.namedItem('amount');
+  const totalHoursField=form.querySelector('#payrollTotalHours');
+  const typedRate=regularRateField&&regularRateField.value!==''?Number(regularRateField.value):0;
+  const rate=Number.isFinite(typedRate)&&typedRate>=0?typedRate:0;
+  const overtimeRate=rate*1.75;
+  const gross=(regularHours*rate)+(extraHours*overtimeRate);
+  if(employeeField)employeeField.value=emp?emp.first+' '+emp.last:'';
+  if(overtimeRateField)overtimeRateField.value=overtimeRate.toFixed(2);
+  if(amountField)amountField.value=gross.toFixed(2);
+  if(totalHoursField)totalHoursField.value=(regularHours+extraHours).toFixed(2);
+}
+function employees(){
+  const list=state.employees.map((e,i)=>({...e,_i:i}))
+    .filter(e=>role!=='director'||isOwnActivity(e));
+  const rows=list.map(e=>`
+    <tr><td><b>${esc(e.first)} ${esc(e.last)}</b></td><td>${esc(e.activity)}</td>
+    <td>${esc(e.civ||'—')}</td><td>${esc(e.grade)}</td><td>${money(employeeHourlyRate(e))}/ora</td><td>${safeDateLabel(e.hireDate)}</td>
+    <td>${role==='labor'||role==='admin'?`<button class="btn small secondary" onclick="employeeForm(${e._i})">Modifica</button>`:''}</td></tr>`).join('');
+  $('view').innerHTML=`
+    <div class="pagehead"><div><h1>Registro dipendenti</h1><div class="muted">Le assunzioni vengono inserite esclusivamente dal Dipartimento del Lavoro.</div></div>
+      ${role==='labor'||role==='admin'?'<button class="btn" onclick="employeeForm()">+ Registra dipendente</button>':''}
+    </div>
+    <div class="notice">Il Dipartimento del Lavoro registra e aggiorna il personale. I dati vengono condivisi nel registro comune e sono consultabili dagli altri dipartimenti; ogni direttore può visualizzare soltanto i dipendenti della propria attività.</div>
+    <div class="tablewrap"><table><thead><tr><th>Nome e cognome</th><th>Attività</th><th>CIV</th><th>Grado</th><th>Paga oraria</th><th>Data assunzione</th><th>Azioni</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="7" class="empty">Nessun dipendente registrato</td></tr>'}</tbody></table></div>`;
+}
+
+function employeeForm(i=null){
+  if(!requireRole('admin','labor'))return;
+  if(i!==null&&!validIndex(state.employees,i)){alert('Dipendente non trovato.');return}
+  const e=i===null?{}:state.employees[i];
+  const acts=state.activities;
+  if(!acts.length){alert('Non risulta un’attività associata al profilo.');return}
+  const actOptions=acts.map(a=>`<option value="${esc(a.id)}" ${(e.activityId||currentActivityId)===a.id?'selected':''}>${esc(a.name)}</option>`).join('');
+  const grades=['Tirocinante','Dipendente','Vice direttore','Direttore'];
+  modal(i===null?'Registra operaio':'Modifica dipendente',`
+    <form onsubmit="saveEmployee(event,${i===null?'null':i})">
+      <div class="formgrid">
+        <div class="field"><label>Nome</label><input name="first" value="${esc(e.first||'')}" required></div>
+        <div class="field"><label>Cognome</label><input name="last" value="${esc(e.last||'')}" required></div>
+        <div class="field"><label>Attività</label><select name="activityId" required>${actOptions}</select></div>
+        <div class="field"><label>CIV / ID cittadino</label><input name="civ" value="${esc(e.civ||'')}" placeholder="CIV del dipendente" required></div>
+        <div class="field"><label>Grado</label><select name="grade">${grades.map(g=>`<option ${e.grade===g?'selected':''}>${g}</option>`).join('')}</select></div>
+        <div class="field"><label>Data assunzione</label><input name="hireDate" type="date" value="${esc(e.hireDate||localDateInput())}" required></div>
+        <div class="field"><label>Paga oraria ordinaria ($/ora)</label>
+          <input name="hourlyRate" type="number" min="0" step="0.01" value="${Number(e.hourlyRate||0)}" required>
+          <small class="muted">Inserisci la paga oraria ordinaria del dipendente. La tariffa straordinaria viene calcolata automaticamente al 175%.</small>
+        </div>
+      </div>
+      <button class="btn">${i===null?'Registra dipendente':'Salva modifiche'}</button>
+    </form>`);
+}
+
+function saveEmployee(e,i=null){
+  e.preventDefault();
+  if(!requireRole('admin','labor'))return;
+  if(i!==null&&!validIndex(state.employees,i)){alert('Dipendente non trovato.');return}
+  const f=new FormData(e.target);
+  const a=state.activities.find(x=>x.id===f.get('activityId'));
+  if(!a){alert('Attività non valida.');return}
+  const row={
+    first:String(f.get('first')||'').trim(),
+    last:String(f.get('last')||'').trim(),
+    activityId:a.id,activity:a.name,
+    civ:String(f.get('civ')||'').trim(),
+    grade:f.get('grade'),hireDate:f.get('hireDate'),
+    hourlyRate:Number(f.get('hourlyRate'))
+  };
+  if(!row.first||!row.last||!row.civ||!row.hireDate){alert('Compila tutti i campi obbligatori.');return}
+  if(!isValidNumber(row.hourlyRate)){alert('Inserisci una paga oraria valida.');return}
+  if(i===null)state.employees.push({...row,id:makeId('EMP'),createdAt:appNow().toISOString()});
+  else Object.assign(state.employees[i],row);
+  save();
+  closeModal();
+  employees();
+}
+
+function unemployed(){
+  const list=state.unemployed.map((u,i)=>({...recheckUnemploymentRecord({...u}),_i:i}));
+  const rows=list.map(u=>`
+    <tr><td><b>${esc(u.name)}</b><br><small>${esc(u.contact)}</small></td>
+    <td>${u.residence??'—'}</td><td>${u.unemployedDays??'—'}</td>
+    <td>${money(u.threeWeekTotal)}</td><td>${money(u.benefit)}</td>
+    <td><span class="pill ${u.status==='Disoccupato'?'gold':u.status==='Assunto'?'green':'red'}">${esc(u.status)}</span></td>
+    <td>${Number(u.refusals||0)}/2</td><td>${esc(u.lastJob||'—')}</td>
+    <td><div class="actions"><button class="btn small secondary" onclick="unemployedDetail(${u._i})">Dettagli</button><button class="btn small secondary" onclick="unemployedForm(${u._i})">Modifica</button></div></td></tr>`).join('');
+  $('view').innerHTML=`
+    <div class="pagehead"><div><h1>Registro cittadini disoccupati</h1><div class="muted">Giorni di residenza e disoccupazione calcolati automaticamente dalle date</div></div><button class="btn" onclick="unemployedForm()">+ Registra cittadino</button></div>
+    <div class="notice">Inserisci la data d’ingresso in città e la data dell’ultimo giorno di lavoro: il portale aggiorna automaticamente i giorni di residenza e disoccupazione in base alla data reale o a quella simulata.</div>
+    <div class="tablewrap"><table><thead><tr><th>Cittadino / Contatto RP</th><th>Giorni in città</th><th>Giorni disoccupato</th><th>Incassi 3 settimane</th><th>Sussidio</th><th>Stato</th><th>Rifiuti</th><th>Ultima attività</th><th>Azioni</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="9" class="empty">Nessun cittadino registrato</td></tr>'}</tbody></table></div>`;
+}
+
+function unemployedForm(i=null){
+  if(!requireRole('admin','labor'))return;
+  if(i!==null&&!validIndex(state.unemployed,i)){alert('Scheda cittadino non trovata.');return}
+  const u=i===null?{}:state.unemployed[i];
+  modal(i===null?'Registrazione cittadino disoccupato':'Modifica scheda cittadino',`
+    <form onsubmit="saveUnemployed(event,${i===null?'null':i})">
+      <div class="formgrid">
+        <div class="field"><label>Nome e cognome</label><input name="name" value="${esc(u.name||'')}" required></div>
+        <div class="field"><label>Contatto / ID RP</label><input name="contact" value="${esc(u.contact||'')}" required></div>
+        <div class="field"><label>Ultima attività lavorativa</label><input name="lastJob" value="${esc(u.lastJob||'')}"></div>
+        <div class="field"><label>Data ingresso in città</label><input name="cityEntryDate" type="date" value="${esc(u.cityEntryDate||'')}" required onchange="updateUnemploymentCounters()"></div>
+        <div class="field"><label>Giorni di residenza (automatici)</label><input name="residence" type="number" min="0" value="${u.cityEntryDate?daysSinceDate(u.cityEntryDate):Number(u.residence||0)}" readonly></div>
+        <div class="field"><label>Data ultimo giorno di lavoro</label><input name="ended" type="date" value="${esc(u.ended||'')}" required onchange="updateUnemploymentCounters()"></div>
+        <div class="field"><label>Giorni di disoccupazione (automatici)</label><input name="unemployedDays" type="number" min="0" value="${u.ended?daysSinceDate(u.ended):Number(u.unemployedDays||0)}" readonly></div>
+        <div class="field"><label>Incassi settimana 1 ($)</label><input name="w1" type="number" min="0" step="0.01" value="${Number(u.w1??u.threeWeekTotal??0)}" required></div>
+        <div class="field"><label>Incassi settimana 2 ($)</label><input name="w2" type="number" min="0" step="0.01" value="${Number(u.w2||0)}" required></div>
+        <div class="field"><label>Incassi settimana 3 ($)</label><input name="w3" type="number" min="0" step="0.01" value="${Number(u.w3||0)}" required></div>
+        <div class="field"><label>Saldo bancario ($)</label><input name="balance" type="number" min="0" step="0.01" value="${Number(u.balance||0)}" required></div>
+        <div class="field"><label>Reati classe A/B?</label><select name="ab"><option value="no" ${u.ab!=='si'?'selected':''}>No</option><option value="si" ${u.ab==='si'?'selected':''}>Sì</option></select></div>
+        <div class="field"><label>Fedina penale pulita?</label><select name="clean"><option value="si" ${u.clean!=='no'?'selected':''}>Sì</option><option value="no" ${u.clean==='no'?'selected':''}>No</option></select></div>
+      </div>
+      <div class="notice">I giorni sono calcolati automaticamente. Requisiti: almeno 15 giorni di residenza, almeno 3 giorni di disoccupazione, nessun reato A/B, fedina pulita e saldo non superiore a $10.000.</div>
+      <button class="btn">${i===null?'Calcola e registra':'Salva modifiche e ricalcola'}</button>
+    </form>`);
+}
+
+function saveUnemployed(e,i=null){
+  e.preventDefault();
+  if(!requireRole('admin','labor'))return;
+  if(i!==null&&!validIndex(state.unemployed,i)){alert('Scheda cittadino non trovata.');return}
+  const f=new FormData(e.target);
+  const row={
+    name:String(f.get('name')||'').trim(),
+    contact:String(f.get('contact')||'').trim(),
+    lastJob:String(f.get('lastJob')||'').trim(),
+    cityEntryDate:f.get('cityEntryDate'),ended:f.get('ended'),
+    w1:Number(f.get('w1')),w2:Number(f.get('w2')),w3:Number(f.get('w3')),
+    balance:Number(f.get('balance')),ab:f.get('ab'),clean:f.get('clean')
+  };
+  if(!row.name||!row.contact||!row.cityEntryDate||!row.ended||
+     !isValidNumber(row.w1)||!isValidNumber(row.w2)||!isValidNumber(row.w3)||!isValidNumber(row.balance)){
+    alert('Controlla i dati inseriti: gli importi devono essere numeri non negativi.');
+    return;
+  }
+  if(i!==null&&!state.unemployed[i].cityEntryDate&&!row.cityEntryDate)row.residence=state.unemployed[i].residence||0;
+  recheckUnemploymentRecord(row);
+  if(i===null){
+    state.unemployed.push({...row,id:makeId('UNEMP'),status:'Disoccupato',refusals:0,created:appNow().toISOString()});
+  }else{
+    const old=state.unemployed[i];
+    Object.assign(old,row);
+    if(old.status==='Assunto'||old.status==='Sussidio bloccato')old.benefit=0;
+  }
+  save();
+  closeModal();
+  unemployed();
+}
+
+function unemployedDetail(i){
+  if(!validIndex(state.unemployed,i)){alert('Scheda cittadino non trovata.');return}
+  const u=recheckUnemploymentRecord({...state.unemployed[i]});
+  modal('Scheda cittadino',`
+    <p><b>${esc(u.name)}</b> · ${esc(u.contact)}</p>
+    <p>Ultima attività: ${esc(u.lastJob||'—')} · Ultimo giorno di lavoro: ${safeDateLabel(u.ended)}</p>
+    <p>Ingresso in città: ${safeDateLabel(u.cityEntryDate)} · Residenza: <b>${u.residence} giorni</b> · Disoccupazione: <b>${u.unemployedDays} giorni</b></p>
+    <p>Incassi ultime 3 settimane: ${money(u.threeWeekTotal)} · Saldo: ${money(u.balance)}</p>
+    <p>Requisiti: <span class="pill ${u.eligible?'green':'red'}">${u.eligible?'Idoneo':'Non idoneo'}</span> · Sussidio: <b>${money(u.benefit)}</b></p>
+    <p>Rifiuti offerte: ${Number(u.refusals||0)}/2 · Stato: ${esc(u.status)}</p>
+    <div class="actions">
+      <button class="btn secondary" onclick="unemployedForm(${i})">Modifica scheda</button>
+      <button class="btn secondary" onclick="go('jobs');closeModal()">Cerca offerte compatibili</button>
+      ${u.status==='Disoccupato'?`<button class="btn danger" onclick="blockBenefit(${i})">Blocca sussidio</button>`:''}
+    </div>`);
+}
+
+function blockBenefit(i){
+  if(!requireRole('admin','labor'))return;
+  if(!validIndex(state.unemployed,i)){alert('Scheda cittadino non trovata.');return}
+  state.unemployed[i].status='Sussidio bloccato';
+  state.unemployed[i].benefit=0;
+  save();
+  closeModal();
+  unemployed();
+}
+
+function jobs(){
+  const isDir=role==='director';
+  const list=state.jobs.map((j,i)=>({...j,_i:i})).filter(j=>!isDir||isOwnActivity(j));
+  const rows=list.map(j=>`
+    <tr><td><b>${esc(j.activity)}</b></td><td>${esc(j.role)}</td><td>${Number(j.count||0)}</td>
+    <td>${money(j.salary)}</td><td>${esc(j.requirements||'—')}</td>
+    <td><span class="pill ${j.status==='Aperta'?'green':'gold'}">${esc(j.status)}</span></td>
+    <td><div class="actions">
+      ${!isDir?`<button class="btn small" onclick="offerForm(${j._i})">Invia candidato</button>`:''}
+      ${isDir?`<button class="btn small secondary" onclick="jobForm(${j._i})">Modifica</button>`:''}
+    </div></td></tr>`).join('');
+  $('view').innerHTML=`
+    <div class="pagehead"><div><h1>Centro per l’occupazione</h1><div class="muted">${isDir?'Posizioni aperte della tua attività':'Bacheca delle posizioni aperte dalle attività della città'}</div></div>
+      ${isDir?'<button class="btn" onclick="jobForm()">+ Pubblica posizione</button>':''}
+    </div>
+    <div class="notice">Le attività pubblicano le posizioni disponibili. Ogni direttore vede e modifica soltanto gli annunci della propria attività.</div>
+    <div class="tablewrap"><table><thead><tr><th>Attività</th><th>Mansione</th><th>Posti</th><th>Stipendio</th><th>Requisiti</th><th>Stato</th><th>Azioni</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="7" class="empty">Nessuna posizione pubblicata</td></tr>'}</tbody></table></div>`;
+}
+
+function jobForm(i=null){
+  if(!requireRole('director'))return;
+  if(i!==null&&!validIndex(state.jobs,i)){alert('Posizione non trovata.');return}
+  const j=i===null?{}:state.jobs[i];
+  const acts=state.activities.filter(a=>a.id===currentActivityId);
+  if(i!==null&&!isOwnActivity(j)){alert('Non puoi modificare le posizioni di un’altra attività.');return}
+  const opts=acts.map(a=>`<option value="${esc(a.id)}" ${(j.activityId||currentActivityId)===a.id?'selected':''}>${esc(a.name)}</option>`).join('');
+  if(!opts){alert('Nessuna attività disponibile.');return}
+  modal(i===null?'Pubblica posizione lavorativa':'Modifica posizione lavorativa',`
+    <form onsubmit="saveJob(event,${i===null?'null':i})">
+      <div class="formgrid">
+        <div class="field"><label>Attività</label><select name="activityId" disabled required>${opts}</select><input type="hidden" name="activityId" value="${esc(currentActivityId)}"></div>
+        <div class="field"><label>Mansione ricercata</label><input name="role" value="${esc(j.role||'')}" required></div>
+        <div class="field"><label>Numero lavoratori</label><input name="count" type="number" min="1" step="1" value="${Number(j.count||1)}" required></div>
+        <div class="field"><label>Stipendio offerto ($)</label><input name="salary" type="number" min="0" step="0.01" value="${Number(j.salary||0)}" required></div>
+        <div class="field"><label>Stato</label><select name="status"><option ${j.status==='Aperta'?'selected':''}>Aperta</option><option ${j.status==='Chiusa'?'selected':''}>Chiusa</option></select></div>
+        <div class="field full"><label>Requisiti / note</label><textarea name="requirements">${esc(j.requirements||'')}</textarea></div>
+      </div>
+      <button class="btn">${i===null?'Pubblica posizione':'Salva modifiche'}</button>
+    </form>`);
+}
+
+function saveJob(e,i=null){
+  e.preventDefault();
+  if(!requireRole('director'))return;
+  if(i!==null&&!validIndex(state.jobs,i)){alert('Posizione non trovata.');return}
+  const f=new FormData(e.target);
+  const a=state.activities.find(x=>x.id===f.get('activityId'));
+  const count=Number(f.get('count')),salary=Number(f.get('salary'));
+  if(!a||a.id!==currentActivityId){alert('Puoi pubblicare posizioni soltanto per la tua attività.');return}
+  if(!Number.isInteger(count)||count<1||!isValidNumber(salary)){alert('Controlla numero di posti e stipendio.');return}
+  if(i!==null&&!isOwnActivity(state.jobs[i])){alert('Non puoi modificare le posizioni di un’altra attività.');return}
+  const row={
+    activityId:a.id,activity:a.name,role:String(f.get('role')||'').trim(),
+    count,salary,requirements:String(f.get('requirements')||'').trim(),
+    status:f.get('status')||'Aperta'
+  };
+  if(!row.role){alert('Inserisci la mansione ricercata.');return}
+  if(i===null)state.jobs.push({...row,id:makeId('JOB'),created:appNow().toISOString()});
+  else Object.assign(state.jobs[i],row);
+  save();
+  closeModal();
+  jobs();
+}
+
+function offerForm(jobIndex){
+  if(!requireRole('admin','labor'))return;
+  if(!validIndex(state.jobs,jobIndex)){alert('Posizione lavorativa non trovata.');return}
+  const j=state.jobs[jobIndex];
+  if(j.status!=='Aperta'){alert('Questa posizione non è più aperta.');return}
+  const candidates=state.unemployed.map((u,i)=>({u,i}))
+    .filter(x=>x.u.status==='Disoccupato')
+    .map(({u,i})=>`<option value="${i}">${esc(u.name)} — ${esc(u.contact)}</option>`).join('');
+  if(!candidates){alert('Non ci sono cittadini attualmente disoccupati nel registro.');return}
+  modal('Invia proposta di lavoro',`
+    <form onsubmit="saveOffer(event,${jobIndex})">
+      <p>Attività: <b>${esc(j.activity)}</b> · Mansione: <b>${esc(j.role)}</b> · Stipendio: <b>${money(j.salary)}</b></p>
+      <div class="field"><label>Cittadino da contattare</label><select name="candidate" required>${candidates}</select></div>
+      <div class="field" style="margin:12px 0"><label>Agente incaricato</label><input name="agent" required placeholder="Nome agente"></div>
+      <button class="btn">Registra e invia proposta</button>
+    </form>`);
+}
+
+function saveOffer(e,ji){
+  e.preventDefault();
+  if(!requireRole('admin','labor'))return;
+  if(!validIndex(state.jobs,ji)){alert('Posizione lavorativa non trovata.');return}
+  const f=new FormData(e.target),ci=Number(f.get('candidate'));
+  const u=state.unemployed[ci],j=state.jobs[ji];
+  if(!u||u.status!=='Disoccupato'||j.status!=='Aperta'){alert('Il candidato o la posizione non sono più disponibili.');return}
+  const agent=String(f.get('agent')||'').trim();
+  if(!agent){alert('Inserisci il nome dell’agente.');return}
+  state.offers.push({
+    id:makeId('OFFER'),candidateIndex:ci,candidate:u.name,contact:u.contact,
+    activityId:j.activityId,activity:j.activity,jobIndex:ji,jobRole:j.role,
+    salary:j.salary,agent,status:'In attesa',created:appNow().toISOString()
+  });
+  save();
+  closeModal();
+  offers();
+}
+
+function offers(){
+  if(!requireRole('admin','labor'))return;
+  const rows=state.offers.map((o,i)=>`
+    <tr><td><b>${esc(o.candidate)}</b><br><small>${esc(o.contact)}</small></td>
+    <td>${esc(o.activity)}</td><td>${esc(o.jobRole)}</td><td>${esc(o.agent)}</td>
+    <td>${safeDateLabel(o.created?.slice(0,10))}</td>
+    <td><span class="pill ${o.status==='Accettata'?'green':o.status==='Rifiutata'?'red':'gold'}">${esc(o.status)}</span></td>
+    <td><div class="actions">
+      ${o.status==='In attesa'?`<button class="btn small success" onclick="respondOffer(${i},true)">Accettata</button><button class="btn small danger" onclick="respondOffer(${i},false)">Rifiutata</button>`:''}
+      <button class="btn small secondary" onclick="offerEditForm(${i})">Modifica</button>
+    </div></td></tr>`).join('');
+  $('view').innerHTML=`
+    <div class="pagehead"><div><h1>Offerte di lavoro e storico rifiuti</h1><div class="muted">Ogni proposta e risposta viene conservata nel registro</div></div></div>
+    <div class="notice warn">Al secondo rifiuto il sussidio viene bloccato. Quando il cittadino accetta e viene assunto, il sussidio viene sospeso.</div>
+    <div class="tablewrap"><table><thead><tr><th>Cittadino / contatto</th><th>Attività</th><th>Mansione</th><th>Agente</th><th>Data</th><th>Esito</th><th>Azioni</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="7" class="empty">Nessuna proposta registrata</td></tr>'}</tbody></table></div>`;
+}
+
+function offerEditForm(i){
+  if(!requireRole('admin','labor'))return;
+  if(!validIndex(state.offers,i)){alert('Offerta non trovata.');return}
+  const o=state.offers[i];
+  modal('Modifica proposta di lavoro',`
+    <form onsubmit="saveOfferEdit(event,${i})">
+      <div class="formgrid">
+        <div class="field"><label>Candidato</label><input name="candidate" value="${esc(o.candidate)}" required></div>
+        <div class="field"><label>Contatto</label><input name="contact" value="${esc(o.contact)}" required></div>
+        <div class="field"><label>Agente</label><input name="agent" value="${esc(o.agent)}" required></div>
+        <div class="field"><label>Mansione</label><input name="jobRole" value="${esc(o.jobRole)}" required></div>
+        <div class="field"><label>Stipendio</label><input name="salary" type="number" min="0" step="0.01" value="${Number(o.salary||0)}" required></div>
+      </div>
+      <div class="notice">Per mantenere corretto lo storico, l’esito dell’offerta si modifica usando i pulsanti Accettata o Rifiutata nel registro.</div>
+      <button class="btn">Salva modifiche</button>
+    </form>`);
+}
+
+function saveOfferEdit(e,i){
+  e.preventDefault();
+  if(!requireRole('admin','labor'))return;
+  if(!validIndex(state.offers,i)){alert('Offerta non trovata.');return}
+  const f=new FormData(e.target),o=state.offers[i];
+  const salary=Number(f.get('salary'));
+  if(!isValidNumber(salary)){alert('Inserisci uno stipendio valido.');return}
+  Object.assign(o,{
+    candidate:String(f.get('candidate')||'').trim(),
+    contact:String(f.get('contact')||'').trim(),
+    agent:String(f.get('agent')||'').trim(),
+    jobRole:String(f.get('jobRole')||'').trim(),
+    salary,editedAt:appNow().toISOString()
+  });
+  const candidateIndex=state.unemployed.findIndex(u=>u.contact===o.contact);
+  if(candidateIndex>=0)o.candidateIndex=candidateIndex;
+  else if(state.unemployed[o.candidateIndex]?.contact!==o.contact)o.candidateIndex=null;
+  save();
+  closeModal();
+  offers();
+}
+
+function respondOffer(i,accepted){
+  if(!requireRole('admin','labor'))return;
+  if(!validIndex(state.offers,i)){alert('Offerta non trovata.');return}
+  const o=state.offers[i];
+  if(o.status!=='In attesa')return;
+  if(!Number.isInteger(o.candidateIndex)||!validIndex(state.unemployed,o.candidateIndex)){
+    alert('Il candidato associato all’offerta non è più disponibile nel registro. Modifica il contatto o verifica la scheda cittadino.');
+    return;
+  }
+  const u=state.unemployed[o.candidateIndex];
+  if(accepted){
+    if(u.status!=='Disoccupato'){alert('Il cittadino non risulta più disoccupato.');return}
+    o.status='Accettata';
+    u.status='Assunto';
+    u.benefit=0;
+    u.hiredAt=o.activity;
+    u.hiredRole=o.jobRole;
+  }else{
+ o.status='Rifiutata';
+    u.refusals=Number(u.refusals||0)+1;
+    if(u.refusals>=2){u.status='Sussidio bloccato';u.benefit=0}
+  }
+  o.responded=appNow().toISOString();
+  save();
+  offers();
+}
+
+function payrollForm(i=null){
+  if(!requireRole('director'))return;
+  if(i!==null&&!validIndex(state.payrollRequests,i)){alert('Richiesta non trovata.');return}
+  const r=i===null?{}:state.payrollRequests[i];
+  const acts=state.activities.filter(a=>a.id===currentActivityId);
+  if(i!==null&&!isOwnActivity(r)){alert('Non puoi modificare richieste di un’altra attività.');return}
+  if(i!==null&&r.status==='Consegnata'){alert('Una richiesta già consegnata non può essere modificata.');return}
+  const opts=acts.map(a=>`<option value="${esc(a.id)}" selected>${esc(a.name)}</option>`).join('');
+  if(!opts){alert('Non risultano attività disponibili.');return}
+  const workers=state.employees.filter(e=>e.activityId===currentActivityId);
+  const selectedWorker=findEmployeeForActivity(currentActivityId,r.employeeId,r.employee);
+  const employeeOptions=workers.map(e=>`<option value="${esc(e.id)}" ${selectedWorker?.id===e.id?'selected':''}>${esc(e.first+' '+e.last)}</option>`).join('');
+  if(!workers.length){alert('Prima il titolare deve registrare il dipendente e impostare la sua paga oraria.');return}
+  modal(i===null?'Richiesta busta paga':'Modifica richiesta busta paga',`
+    <form onsubmit="savePayroll(event,${i===null?'null':i})">
+      <div class="field"><label>Attività</label><select name="activityId" disabled required>${opts}</select><input type="hidden" name="activityId" value="${esc(currentActivityId)}"></div>
+      <div class="formgrid" style="margin:12px 0">
+        <div class="field"><label>Dipendente registrato</label><select name="employeeId" onchange="payrollRequestEmployeeChanged()" required><option value="">Seleziona dipendente</option>${employeeOptions}</select></div>
+        <input type="hidden" name="employee" value="${esc(r.employee||'')}">
+        <div class="field"><label>Mansione</label><input name="role" value="${esc(r.role||'')}" placeholder="Es. Meccanico, cameriere..."></div>
+        <div class="field"><label>Settimana lavorativa</label><input name="week" value="${esc(r.week||'')}" placeholder="Es. 1–7 dicembre" required></div>
+        <div class="field"><label>Periodo dal</label><input name="periodFrom" type="date" value="${esc(r.periodFrom||'')}" required></div>
+        <div class="field"><label>Periodo al</label><input name="periodTo" type="date" value="${esc(r.periodTo||'')}" required></div>
+        <div class="field"><label>Ore ordinarie</label><input name="regularHours" type="number" min="0" step="0.01" value="${Number(r.regularHours||0)}" oninput="previewPayrollRequest()" required></div>
+        <div class="field"><label>Ore straordinarie</label><input name="extraHours" type="number" min="0" step="0.01" value="${Number(r.extraHours||0)}" oninput="previewPayrollRequest()" required></div>
+        <div class="field"><label>Paga oraria ordinaria ($/ora)</label><input name="regularRate" type="number" min="0" step="0.01" value="${Number(r.regularRate??selectedWorker?.hourlyRate??0)}" oninput="previewPayrollRequest()" required></div>
+        <div class="field"><label>Paga oraria straordinaria (175%)</label><input name="overtimeRate" type="number" step="0.01" value="${Number(r.overtimeRate??overtimeHourlyRate(selectedWorker))}" readonly></div>
+        <div class="field"><label>Importo lordo calcolato ($)</label><input name="amount" type="number" step="0.01" value="${Number(r.amount||0)}" readonly></div>
+        <div class="field"><label>Bonus ricevuto (USD)</label><input name="bonusUSD" type="number" min="0" step="0.01" value="${Number(r.bonusUSD||0)}"></div>
+        <div class="field"><label>Totale ore</label><input id="payrollTotalHours" name="totalHours" type="number" value="${Number(r.regularHours||0)+Number(r.extraHours||0)}" readonly></div>
+      </div>
+      <div class="notice">La paga ordinaria è stabilita dal titolare nel registro dipendenti. Le ore straordinarie sono calcolate al 175% della paga normale (maggiorazione del 75%). Il lordo viene calcolato automaticamente. La richiesta può essere inviata esclusivamente il sabato; la consegna è prevista per la domenica successiva.</div>
+      <button class="btn">${i===null?'Invia richiesta':'Salva modifiche'}</button>
+    </form>`);
+  const form=document.querySelector('#modalHost form');
+  if(form){
+    const updateTotal=()=>{
+      const totalField=form.querySelector('#payrollTotalHours');
+      if(totalField)totalField.value=(Number(form.elements.namedItem('regularHours')?.value)||0)+(Number(form.elements.namedItem('extraHours')?.value)||0);
+    };
+    form.elements.namedItem('regularHours')?.addEventListener('input',updateTotal);
+    form.elements.namedItem('extraHours')?.addEventListener('input',updateTotal);
+    updateTotal();
+  }
+  previewPayrollRequest();
+}
+
+function payroll(){
+  const list=state.payrollRequests.map((r,i)=>({...r,_i:i}))
+    .filter(r=>role!=='director'||isOwnActivity(r));
+
+const rows=list.map(r=>{
+  const i=r._i;
+  const hasSlip=r.payslipId!==undefined&&r.payslipId!==null&&validIndex(state.payslips,r.payslipId);
+  return `<tr>
+    <td><b>${esc(r.activity)}</b></td>
+    <td>${esc(r.employee)}</td>
+    <td>${esc(r.role||'—')}</td>
+    <td>${esc(r.week||'—')}</td>
+    <td>${money(r.amount)}</td>
+    <td>${money(r.regularRate||0)} / ${money(r.overtimeRate||0)}</td>
+    <td>${r.periodFrom&&r.periodTo?`${safeDateLabel(r.periodFrom)} – ${safeDateLabel(r.periodTo)}`:'—'}</td>
+    <td>${Number(r.regularHours||0).toLocaleString('it-IT')}</td>
+    <td>${Number(r.extraHours||0).toLocaleString('it-IT')}</td>
+    <td><b>${Number(r.totalHours??(Number(r.regularHours||0)+Number(r.extraHours||0))).toLocaleString('it-IT')}</b></td>
+    <td>${money(r.bonusUSD||0)}</td>
+    <td>${safeDateLabel(r.requestedAt?.slice(0,10))}</td>
+    <td><span class="pill ${r.status==='Consegnata'?'green':'gold'}">${esc(r.status)}</span></td>
+    <td><div class="actions">
+      ${role==='director'&&r.status!=='Consegnata'?`<button class="btn small secondary" onclick="payrollForm(${i})">Modifica</button>`:''}
+      ${role==='labor'||role==='admin'?r.status!=='Consegnata'?`
+        <button class="btn small success" onclick="deliverPayroll(${i})">Segna consegnata domenica</button>
+        ${!hasSlip?`<button class="btn small" onclick="createSlipFromRequest(${i})">Crea busta paga</button>`:''}
+      `:`<small>${esc(r.deliveredDate||'')}</small>`:''}
+      ${hasSlip?`<button class="btn small secondary" onclick="viewPayslip(${r.payslipId})">Apri cedolino</button>`:''}
+    </div></td>
+  </tr>`;
+}).join('');
+
+  $('view').innerHTML=`
+    <div class="pagehead">
+      <div><h1>Richieste buste paga</h1><div class="muted">${role==='director'?'Richieste della tua attività':'Richieste inviate dai direttori'}</div></div>
+      ${role==='director'?'<button class="btn" onclick="payrollForm()">+ Richiedi busta paga</button>':''}
+    </div>
+    
+<div class="tablewrap"><table><thead><tr>
+<th>Attività</th>
+<th>Dipendente</th>
+<th>Mansione</th>
+<th>Settimana</th>
+<th>Importo lordo</th>
+<th>Tariffa ordinaria / extra</th>
+<th>Periodo</th>
+<th>Ore ordinarie</th>
+<th>Ore extra</th>
+<th>Totale ore</th>
+<th>Bonus USD</th>
+<th>Richiesta</th>
+<th>Stato</th>
+<th>Azioni</th>
+</tr></thead>
+<tbody>${rows||'<tr><td colspan="14" class="empty">Nessuna richiesta busta paga</td></tr>'}</tbody></table></div>`;
+
+}
+
+
+function savePayroll(e,i=null){
+  e.preventDefault();
+  if(!requireRole('director'))return;
+  if(i!==null&&!validIndex(state.payrollRequests,i)){alert('Richiesta non trovata.');return}
+  const now=appNow(),f=new FormData(e.target);
+  const a=state.activities.find(x=>x.id===f.get('activityId'));
+  const worker=findEmployeeForActivity(f.get('activityId'),f.get('employeeId'),f.get('employee'));
+  const regularHours=Number(f.get('regularHours'));
+  const extraHours=Number(f.get('extraHours'));
+  const bonusUSD=Number(f.get('bonusUSD')||0);
+  const periodFrom=String(f.get('periodFrom')||'');
+  const periodTo=String(f.get('periodTo')||'');
+  if(!a||a.id!==currentActivityId){alert('Puoi inviare richieste soltanto per la tua attività.');return}
+  if(!worker){alert('Seleziona un dipendente registrato nella tua attività.');return}
+  const regularRate=Number(f.get('regularRate'));
+  if(!isValidNumber(regularRate)||regularRate<=0){alert('Inserisci una paga oraria ordinaria valida.');return}
+  if(!isValidNumber(regularHours)||!isValidNumber(extraHours)||!isValidNumber(bonusUSD)||regularHours<0||extraHours<0||bonusUSD<0){
+    alert('Controlla gli importi e le ore inserite.');return;
+  }
+  if(regularHours+extraHours<=0){alert('Inserisci almeno un’ora lavorata.');return}
+  if(!periodFrom||!periodTo||periodFrom>periodTo){alert('Inserisci un periodo valido: la data iniziale non può essere successiva alla data finale.');return}
+  if(i===null&&now.getDay()!==6){alert('La richiesta della busta paga può essere inviata soltanto il sabato.');return}
+  if(i!==null){
+    const old=state.payrollRequests[i];
+    if(!isOwnActivity(old)||old.status==='Consegnata'){alert('Questa richiesta non può essere modificata.');return}
+  }
+  const overtimeRate=regularRate*1.75;
+  const amount=regularHours*regularRate+extraHours*overtimeRate;
+  const row={
+    activityId:a.id,activity:a.name,employeeId:worker.id,
+    employee:String(worker.first+' '+worker.last).trim(),
+    role:String(f.get('role')||'').trim(),
+    week:String(f.get('week')||'').trim(),
+    amount,periodFrom,periodTo,regularHours,extraHours,
+    totalHours:regularHours+extraHours,bonusUSD,regularRate,overtimeRate
+  };
+  if(!row.week){alert('Compila la settimana lavorativa.');return}
+  if(i===null){
+    const d=new Date(now);d.setDate(d.getDate()+1);
+    state.payrollRequests.push({...row,id:makeId('PAYREQ'),requestedAt:now.toISOString(),status:'In attesa',deliveryDue:d.toLocaleDateString('it-IT')});
+  }else{
+    Object.assign(state.payrollRequests[i],row,{editedAt:now.toISOString()});
+  }
+  save();closeModal();payroll();
+}
+
+function deliverPayroll(i){
+  if(!requireRole('labor','admin'))return;
+  if(!validIndex(state.payrollRequests,i)){alert('Richiesta non trovata.');return}
+  const r=state.payrollRequests[i],now=appNow();
+  if(r.status==='Consegnata'){alert('La richiesta risulta già consegnata.');return}
+  if(now.getDay()!==0){alert('La consegna della busta paga è prevista la domenica.');return}
+  r.status='Consegnata';
+  r.deliveredAt=now.toISOString();
+  r.deliveredDate=now.toLocaleDateString('it-IT');
+  save();
+  payroll();
+}
+
+function hours(){
+  const list=state.workHours.map((h,i)=>({...h,_i:i}))
+    .filter(h=>role!=='director'||isOwnActivity(h));
+  const rows=list.map(h=>{
+    const i=h._i;
+    const slipIdx=Number.isInteger(h.payslipId)?h.payslipId:null;
+    const hasSlip=slipIdx!==null&&validIndex(state.payslips,slipIdx);
+    const payrollAction=hasSlip
+      ?`<button class="btn small secondary" onclick="viewPayslip(${slipIdx})">Apri cedolino</button>`
+      :(role==='labor'||role==='admin')&&h.status==='Verificata'
+        ?`<button class="btn small success" onclick="createSlipFromHours(${i})">Genera busta paga</button>`:'—';
+    return `<tr>
+      <td><b>${esc(h.activity)}</b></td><td>${esc(h.employee)}</td><td>${esc(h.role||'—')}</td>
+      <td>${esc(h.period)}</td>
+      <td>${Number(h.regular||0).toLocaleString('it-IT')}</td>
+      <td>${Number(h.overtime||0).toLocaleString('it-IT')}</td>
+      <td><b>${(Number(h.regular||0)+Number(h.overtime||0)).toLocaleString('it-IT')}</b></td>
+      <td>${safeDateLabel(h.submittedAt?.slice(0,10))}</td>
+      <td><span class="pill ${h.status==='Verificata'?'green':'gold'}">${esc(h.status)}</span></td>
+      <td><div class="actions">
+        ${role==='director'&&h.status!=='Verificata'&&!hasSlip?`<button class="btn small secondary" onclick="hoursForm(${i})">Modifica</button>`:''}
+        ${(role==='labor'||role==='admin')&&h.status!=='Verificata'?`<button class="btn small success" onclick="verifyHours(${i})">Conferma ore</button>`:''}
+      </div></td>
+      <td>${payrollAction}</td>
+    </tr>`;
+  }).join('');
+  $('view').innerHTML=`
+    <div class="pagehead">
+      <div><h1>Dichiarazione ore lavorative</h1><div class="muted">${role==='director'?'Ore dichiarate per la tua attività':'Ore dichiarate dai direttori della città'}</div></div>
+      ${role==='director'?'<button class="btn" onclick="hoursForm()">+ Dichiara ore dipendente</button>':''}
+    </div>
+    <div class="notice">Il direttore inserisce ore ordinarie e straordinarie. Il Dipartimento controlla e conferma la dichiarazione; successivamente può generare la busta paga. Le modifiche a una dichiarazione già verificata la riportano in attesa di verifica. Una dichiarazione collegata a un cedolino non può essere modificata.</div>
+    <div class="tablewrap"><table><thead><tr><th>Attività</th><th>Dipendente</th><th>Mansione</th><th>Periodo</th><th>Ore ordinarie</th><th>Ore straordinarie</th><th>Totale ore</th><th>Dichiarazione</th><th>Stato</th><th>Modifica / verifica</th><th>Busta paga</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="11" class="empty">Nessuna dichiarazione delle ore lavorative</td></tr>'}</tbody></table></div>`;
+}
+
+function hoursForm(i=null){
+  if(!requireRole('director'))return;
+  if(i!==null&&!validIndex(state.workHours,i)){alert('Dichiarazione ore non trovata.');return}
+  const h=i===null?{}:state.workHours[i];
+  const acts=state.activities.filter(a=>a.id===currentActivityId);
+  if(i!==null&&!isOwnActivity(h)){alert('Non puoi modificare le ore di un’altra attività.');return}
+  if(i!==null&&h.status==='Verificata'){alert('Una dichiarazione già verificata non può essere modificata.');return}
+  if(i!==null&&Number.isInteger(h.payslipId)&&validIndex(state.payslips,h.payslipId)){alert('Questa dichiarazione è già collegata a una busta paga e non può essere modificata.');return}
+  const opts=acts.map(a=>`<option value="${esc(a.id)}" selected>${esc(a.name)}</option>`).join('');
+  if(!opts){alert('Non risultano attività disponibili.');return}
+  const workers=state.employees.filter(e=>e.activityId===currentActivityId);
+  const selectedWorker=findEmployeeForActivity(currentActivityId,h.employeeId,h.employee);
+  const employeeOptions=workers.map(e=>`<option value="${esc(e.id)}" ${selectedWorker?.id===e.id?'selected':''}>${esc(e.first+' '+e.last)}</option>`).join('');
+  if(!workers.length){alert('Prima il titolare deve registrare i dipendenti.');return}
+  modal(i===null?'Dichiarazione ore lavorative':'Modifica dichiarazione ore',`
+    <form onsubmit="saveHours(event,${i===null?'null':i})">
+      <div class="field"><label>Attività</label><select name="activityId" disabled required>${opts}</select><input type="hidden" name="activityId" value="${esc(currentActivityId)}"></div>
+      <div class="formgrid" style="margin:12px 0">
+        <div class="field"><label>Dipendente registrato</label><select name="employeeId" required><option value="">Seleziona dipendente</option>${employeeOptions}</select></div>
+        <div class="field"><label>Mansione</label><input name="role" value="${esc(h.role||'')}" placeholder="Es. Meccanico, cameriere..."></div>
+        <div class="field"><label>Periodo lavorativo</label><input name="period" value="${esc(h.period||'')}" placeholder="Es. 1–7 dicembre" required></div>
+        <div class="field"><label>Ore ordinarie</label><input name="regular" type="number" min="0" max="168" step="0.5" value="${Number(h.regular||0)}" required></div>
+        <div class="field"><label>Ore straordinarie</label><input name="overtime" type="number" min="0" max="168" step="0.5" value="${Number(h.overtime||0)}" required></div>
+        <div class="field full"><label>Note (facoltative)</label><textarea name="notes">${esc(h.notes||'')}</textarea></div>
+      </div>
+      <div class="notice">Il direttore inserisce le ore del dipendente registrato. Il Dipartimento del Lavoro verificherà la dichiarazione; la paga sarà calcolata in base alla tariffa stabilita dal titolare.</div>
+      <button class="btn">${i===null?'Invia dichiarazione ore':'Salva modifiche'}</button>
+    </form>`);
+}
+
+function saveHours(e,i=null){
+  e.preventDefault();
+  if(!requireRole('director'))return;
+  if(i!==null&&!validIndex(state.workHours,i)){alert('Dichiarazione ore non trovata.');return}
+  const f=new FormData(e.target);
+  const regular=Number(f.get('regular')),overtime=Number(f.get('overtime'));
+  const a=state.activities.find(x=>x.id===f.get('activityId'));
+  if(!a||a.id!==currentActivityId){alert('Puoi dichiarare ore soltanto per la tua attività.');return}
+  if(!isValidNumber(regular)||!isValidNumber(overtime)){alert('Inserisci un numero di ore valido.');return}
+  if(regular+overtime<=0){alert('Inserisci almeno un’ora lavorata.');return}
+  if(regular+overtime>168){alert('Il totale delle ore non può superare 168 per settimana.');return}
+  if(i!==null){
+    const h=state.workHours[i];
+    if(!isOwnActivity(h)||h.status==='Verificata'||
+       (Number.isInteger(h.payslipId)&&validIndex(state.payslips,h.payslipId))){
+      alert('Questa dichiarazione non può essere modificata.');
+      return;
+    }
+  }
+  const worker=findEmployeeForActivity(a.id,f.get('employeeId'),'');
+  if(!worker){alert('Seleziona un dipendente registrato nella tua attività.');return}
+  const row={
+    activityId:a.id,activity:a.name,employeeId:worker.id,
+    employee:String(worker.first+' '+worker.last).trim(),
+    role:String(f.get('role')||worker.grade||'').trim(),
+    period:String(f.get('period')||'').trim(),
+    regular,overtime,notes:String(f.get('notes')||'').trim()
+  };
+  if(!row.employee||!row.period){alert('Inserisci dipendente e periodo lavorativo.');return}
+  if(i===null){
+    state.workHours.push({...row,id:makeId('HOURS'),submittedAt:appNow().toISOString(),status:'In attesa di verifica'});
+  }else{
+    Object.assign(state.workHours[i],row,{
+      status:'In attesa di verifica',verifiedAt:null,verifiedBy:null,
+      editedAt:appNow().toISOString()
+    });
+  }
+  save();
+  closeModal();
+  hours();
+}
+
+function verifyHours(i){
+  if(!requireRole('labor','admin'))return;
+  if(!validIndex(state.workHours,i)){alert('Dichiarazione ore non trovata.');return}
+  const h=state.workHours[i];
+  if(h.status==='Verificata'){alert('La dichiarazione è già stata verificata.');return}
+  h.status='Verificata';
+  h.verifiedAt=appNow().toISOString();
+  h.verifiedBy=role==='admin'?'Amministratore':'Dipartimento del Lavoro';
+  save();
+  hours();
+}
+
+function payslips(){
+  const list=state.payslips.map((p,i)=>({...p,_i:i}))
+    .filter(p=>role!=='director'||isOwnActivity(p));
+  const rows=list.map(p=>{
+    const i=p._i;
+    const hoursLabel=p.ordinaryHours!==undefined
+      ?`${Number(p.ordinaryHours||0)+Number(p.overtimeHours||0)} h`
+      :'Manuale / richiesta';
+    return `<tr>
+      <td><b>${esc(p.employee)}</b></td><td>${esc(p.activity)}</td>
+      <td>${esc(p.role||'—')}</td><td>${esc(p.week||'—')}</td>
+      <td>${hoursLabel}</td><td>${money(p.gross)}</td>
+      <td>${money(p.bonus||0)}</td><td>${money(p.deductions||0)}</td>
+      <td><b>${money(p.net)}</b></td>
+      <td><span class="pill ${p.status==='Consegnata'?'green':'gold'}">${esc(p.status)}</span></td>
+      <td><div class="actions">
+        <button class="btn small" onclick="viewPayslip(${i})">Apri</button>
+        ${role==='labor'||role==='admin'?`
+          <button class="btn small secondary" onclick="editPayslip(${i})">Modifica</button>
+          <button class="btn small success" onclick="markSlipDelivered(${i})">${p.status==='Consegnata'?'Conferma consegna':'Consegna'}</button>`:''}
+      </div></td>
+    </tr>`;
+  }).join('');
+  $('view').innerHTML=`
+    <div class="pagehead">
+      <div><h1>Busta paga dipendenti</h1><div class="muted">${role==='director'?'Cedolini della tua attività':'Creazione, calcolo, consegna e archivio delle buste paga'}</div></div>
+      ${role==='labor'||role==='admin'?'<button class="btn" onclick="manualPayslipForm()">+ Crea busta paga manuale</button>':''}
+    </div>
+    <div class="notice">Le ore verificate possono generare automaticamente il lordo; bonus e trattenute determinano il netto. Ogni cedolino può essere aperto e stampato.</div>
+    <div class="tablewrap"><table><thead><tr><th>Dipendente</th><th>Attività</th><th>Mansione</th><th>Periodo</th><th>Ore</th><th>Lordo</th><th>Bonus</th><th>Trattenute</th><th>Netto</th><th>Stato</th><th>Azioni</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="11" class="empty">Nessuna busta paga creata</td></tr>'}</tbody></table></div>`;
+}
+
+function createSlipFromHours(i){
+  if(!requireRole('labor','admin'))return;
+  if(!validIndex(state.workHours,i)){alert('Dichiarazione ore non trovata.');return}
+  const h=state.workHours[i];
+  if(h.status!=='Verificata'){alert('Puoi generare la busta paga soltanto da una dichiarazione ore verificata.');return}
+  if(Number.isInteger(h.payslipId)&&validIndex(state.payslips,h.payslipId)){alert('Per questa dichiarazione ore è già stata creata una busta paga.');return}
+  const worker=findEmployeeForActivity(h.activityId,h.employeeId,h.employee);
+  if(!worker||employeeHourlyRate(worker)<=0){alert('Il titolare deve registrare il dipendente e impostare una paga oraria valida prima di creare la busta paga.');return}
+  const regularRate=employeeHourlyRate(worker),overtimeRate=regularRate*1.75;
+  modal('Genera busta paga dalle ore verificate',`
+    <form onsubmit="saveSlipFromHours(event,${i})">
+      <div class="notice"><b>${esc(h.employee)}</b> · ${esc(h.activity)} · ${esc(h.role||'—')}<br>
+        Periodo: ${esc(h.period)}<br>Ore ordinarie: <b>${Number(h.regular||0)}</b> · Ore straordinarie: <b>${Number(h.overtime||0)}</b>
+      </div>
+      <div class="formgrid">
+        <div class="field"><label>Paga oraria ordinaria ($/ora)</label><input name="regularRate" type="text" readonly value="${money(regularRate)}"></div>
+        <div class="field"><label>Paga oraria straordinaria (175%)</label><input name="overtimeRate" type="text" readonly value="${money(overtimeRate)}"></div>
+        <div class="field"><label>Bonus / indennità ($)</label><input name="bonus" type="number" min="0" step="0.01" value="0" required oninput="previewHoursPayslip(${i})"></div>
+        <div class="field"><label>Trattenute ($)</label><input name="deductions" type="number" min="0" step="0.01" value="0" required oninput="previewHoursPayslip(${i})"></div>
+        <div class="field"><label>Data pagamento</label><input name="payDate" type="date" value="${localDateInput()}"></div>
+        <div class="field"><label>Retribuzione lorda calcolata</label><input name="grossPreview" readonly value="$0.00"></div>
+        <div class="field"><label>Netto da pagare</label><input name="netPreview" readonly value="$0.00"></div>
+      </div>
+      <p class="muted">Il lordo viene calcolato automaticamente: ore ordinarie × paga normale + ore straordinarie × 1,75. La tariffa è quella impostata dal titolare nel registro dipendenti.</p>
+      <button class="btn">Genera e archivia busta paga</button>
+    </form>`);
+  previewHoursPayslip(i);
+}
+function previewHoursPayslip(i){
+  const form=document.querySelector('#modalHost form');
+  const h=state.workHours[i];
+  if(!form||!h)return;
+  const worker=findEmployeeForActivity(h.activityId,h.employeeId,h.employee);
+  const rate=employeeHourlyRate(worker),extraRate=rate*1.75;
+  const gross=Number(h.regular||0)*rate+Number(h.overtime||0)*extraRate;
+  const bonus=Number(form.elements.bonus.value||0);
+  const deductions=Number(form.elements.deductions.value||0);
+  form.elements.grossPreview.value=money(gross);
+  form.elements.netPreview.value=money(gross+bonus-deductions);
+}
+function saveSlipFromHours(e,i){
+  e.preventDefault();
+  if(!requireRole('labor','admin'))return;
+  if(!validIndex(state.workHours,i)){alert('Dichiarazione ore non trovata.');return}
+  const h=state.workHours[i];
+  if(h.status!=='Verificata'){alert('La dichiarazione ore non risulta verificata.');return}
+  if(Number.isInteger(h.payslipId)&&validIndex(state.payslips,h.payslipId)){alert('Esiste già una busta paga per questa dichiarazione ore.');return}
+  const worker=findEmployeeForActivity(h.activityId,h.employeeId,h.employee);
+  const regularRate=employeeHourlyRate(worker);
+  if(!worker||regularRate<=0){alert('Paga oraria del dipendente non impostata dal titolare.');return}
+  const overtimeRate=regularRate*1.75;
+  const f=new FormData(e.target);
+  const bonus=Number(f.get('bonus')),deductions=Number(f.get('deductions'));
+  if(![bonus,deductions].every(isValidNumber)){alert('Controlla bonus e trattenute.');return}
+  const gross=Number(h.regular||0)*regularRate+Number(h.overtime||0)*overtimeRate;
+  if(deductions>gross+bonus){alert('Le trattenute non possono superare lordo e bonus.');return}
+  const slip={
+    id:makeId('SLIP'),activityId:h.activityId,activity:h.activity,
+    employeeId:worker.id,employee:h.employee,role:h.role,week:h.period,gross,bonus,deductions,
+    net:gross+bonus-deductions,payDate:f.get('payDate'),
+    createdAt:appNow().toISOString(),status:'Da consegnare',
+    workHoursIndex:i,ordinaryHours:Number(h.regular||0),
+    overtimeHours:Number(h.overtime||0),regularRate,overtimeRate
+  };
+  state.payslips.push(slip);
+  h.payslipId=state.payslips.length-1;h.payrollCreatedAt=slip.createdAt;
+  save();closeModal();payslips();
+}
+
+function createSlipFromRequest(i){
+  if(!requireRole('labor','admin'))return;
+  if(!validIndex(state.payrollRequests,i)){alert('Richiesta non trovata.');return}
+  const r=state.payrollRequests[i];
+  if(r.payslipId!==undefined&&r.payslipId!==null&&validIndex(state.payslips,r.payslipId)){alert('La busta paga per questa richiesta è già stata creata.');return}
+  const gross=Number(r.amount||0),bonus=Number(r.bonusUSD||0);
+  modal('Crea busta paga da richiesta',`
+    <form onsubmit="saveSlipFromRequest(event,${i})">
+      <div class="notice">${esc(r.employee)} · ${esc(r.activity)} · Periodo ${esc(r.week)}<br>
+        Ore ordinarie: ${Number(r.regularHours||0)} · Ore straordinarie: ${Number(r.extraHours||0)}<br>
+        Paga ordinaria: ${money(r.regularRate||0)}/ora · Paga straordinaria: ${money(r.overtimeRate||0)}/ora
+      </div>
+      <div class="formgrid">
+        <div class="field"><label>Retribuzione lorda calcolata ($)</label><input name="gross" type="number" value="${gross.toFixed(2)}" readonly></div>
+        <div class="field"><label>Bonus / indennità ($)</label><input name="bonus" type="number" value="${bonus.toFixed(2)}" readonly></div>
+        <div class="field"><label>Trattenute ($)</label><input name="deductions" type="number" min="0" step="0.01" value="0" required></div>
+        <div class="field"><label>Data pagamento</label><input name="payDate" type="date" value="${localDateInput()}"></div>
+      </div>
+      <p class="muted">Il lordo è già stato calcolato automaticamente in base alle ore e alle tariffe del registro dipendenti. Il netto tiene conto delle trattenute.</p>
+      <button class="btn">Genera busta paga</button>
+    </form>`);
+}
+
+function saveSlipFromRequest(e,i){
+  e.preventDefault();
+  if(!requireRole('labor','admin'))return;
+  if(!validIndex(state.payrollRequests,i)){alert('Richiesta non trovata.');return}
+  const r=state.payrollRequests[i];
+  if(r.payslipId!==undefined&&r.payslipId!==null&&validIndex(state.payslips,r.payslipId)){alert('La busta paga per questa richiesta è già stata creata.');return}
+  const f=new FormData(e.target);
+  const gross=Number(r.amount||0),bonus=Number(r.bonusUSD||0),deductions=Number(f.get('deductions'));
+  if(![gross,bonus,deductions].every(isValidNumber)){alert('Controlla gli importi inseriti.');return}
+  if(deductions>gross+bonus){alert('Le trattenute non possono superare lordo e bonus.');return}
+  const p={
+    id:makeId('SLIP'),activityId:r.activityId,employeeId:r.employeeId,employee:r.employee,
+    activity:r.activity,role:r.role,week:r.week,gross,bonus,deductions,
+    net:gross+bonus-deductions,payDate:f.get('payDate'),
+    createdAt:appNow().toISOString(),status:'Da consegnare',requestIndex:i,
+    ordinaryHours:Number(r.regularHours||0),overtimeHours:Number(r.extraHours||0),
+    regularRate:Number(r.regularRate||0),overtimeRate:Number(r.overtimeRate||0)
+  };
+  state.payslips.push(p);r.payslipId=state.payslips.length-1;
+  save();closeModal();payslips();
+}
+
+function manualPayslipForm(){
+  if(!requireRole('labor','admin'))return;
+  const acts=state.activities.map((a,i)=>`<option value="${i}">${esc(a.name)}</option>`).join('');
+  if(!acts){alert('Registra prima almeno un’attività.');return}
+  modal('Crea busta paga dipendente',`
+    <form onsubmit="saveManualSlip(event)">
+      <div class="formgrid">
+        <div class="field"><label>Attività</label><select name="activity" required>${acts}</select></div>
+        <div class="field"><label>Nome e cognome dipendente</label><input name="employee" required></div>
+        <div class="field"><label>Mansione</label><input name="role"></div>
+        <div class="field"><label>Periodo lavorativo</label><input name="week" placeholder="Es. 1–7 dicembre" required></div>
+        <div class="field"><label>Paga lorda ($)</label><input name="gross" type="number" min="0" step="0.01" required></div>
+        <div class="field"><label>Bonus / indennità ($)</label><input name="bonus" type="number" min="0" step="0.01" value="0" required></div>
+        <div class="field"><label>Trattenute ($)</label><input name="deductions" type="number" min="0" step="0.01" value="0" required></div>
+        <div class="field"><label>Data pagamento</label><input name="payDate" type="date" value="${localDateInput()}"></div>
+      </div>
+      <button class="btn">Calcola e crea busta paga</button>
+    </form>`);
+}
+
+function saveManualSlip(e){
+  e.preventDefault();
+  if(!requireRole('labor','admin'))return;
+  const f=new FormData(e.target);
+  const activityIndex=Number(f.get('activity'));
+  if(!validIndex(state.activities,activityIndex)){alert('Attività non valida.');return}
+  const a=state.activities[activityIndex];
+  const gross=Number(f.get('gross')),bonus=Number(f.get('bonus')),deductions=Number(f.get('deductions'));
+  if(![gross,bonus,deductions].every(isValidNumber)){alert('Controlla gli importi inseriti.');return}
+  if(deductions>gross+bonus){alert('Le trattenute non possono superare lordo e bonus.');return}
+  const employee=String(f.get('employee')||'').trim();
+  const week=String(f.get('week')||'').trim();
+  if(!employee||!week){alert('Inserisci dipendente e periodo.');return}
+  state.payslips.push({
+    id:makeId('SLIP'),activityId:a.id,activity:a.name,employee,
+    role:String(f.get('role')||'').trim(),week,gross,bonus,deductions,
+    net:gross+bonus-deductions,payDate:f.get('payDate'),
+    createdAt:appNow().toISOString(),status:'Da consegnare'
+  });
+  save();
+  closeModal();
+  payslips();
+}
+
+function editPayslip(i){
+  if(!requireRole('labor','admin'))return;
+  if(!validIndex(state.payslips,i)){alert('Busta paga non trovata.');return}
+  const p=state.payslips[i];
+  modal('Modifica busta paga',`
+    <form onsubmit="savePayslipEdit(event,${i})">
+      <div class="formgrid">
+        <div class="field"><label>Dipendente</label><input name="employee" value="${esc(p.employee)}" required></div>
+        <div class="field"><label>Mansione</label><input name="role" value="${esc(p.role||'')}"></div>
+        <div class="field"><label>Periodo</label><input name="week" value="${esc(p.week||'')}" required></div>
+        <div class="field"><label>Retribuzione lorda</label><input name="gross" type="number" min="0" step="0.01" value="${Number(p.gross||0)}" required></div>
+        <div class="field"><label>Bonus</label><input name="bonus" type="number" min="0" step="0.01" value="${Number(p.bonus||0)}" required></div>
+        <div class="field"><label>Trattenute</label><input name="deductions" type="number" min="0" step="0.01" value="${Number(p.deductions||0)}" required></div>
+        <div class="field"><label>Data pagamento</label><input name="payDate" type="date" value="${esc(p.payDate||'')}"></div>
+      </div>
+      <button class="btn">Salva modifiche e ricalcola il netto</button>
+    </form>`);
+}
+
+function savePayslipEdit(e,i){
+  e.preventDefault();
+  if(!requireRole('labor','admin'))return;
+  if(!validIndex(state.payslips,i)){alert('Busta paga non trovata.');return}
+  const f=new FormData(e.target),p=state.payslips[i];
+  const gross=Number(f.get('gross')),bonus=Number(f.get('bonus')),deductions=Number(f.get('deductions'));
+  if(![gross,bonus,deductions].every(isValidNumber)){alert('Controlla gli importi inseriti.');return}
+  if(deductions>gross+bonus){alert('Le trattenute non possono superare lordo e bonus.');return}
+  Object.assign(p,{
+    employee:String(f.get('employee')||'').trim(),
+    role:String(f.get('role')||'').trim(),
+    week:String(f.get('week')||'').trim(),
+    gross,bonus,deductions,net:gross+bonus-deductions,
+    payDate:f.get('payDate'),editedAt:appNow().toISOString()
+  });
+  save();
+  closeModal();
+  payslips();
+}
+
+function markSlipDelivered(i){
+  if(!requireRole('labor','admin'))return;
+  if(!validIndex(state.payslips,i)){alert('Busta paga non trovata.');return}
+  const p=state.payslips[i];
+  p.status='Consegnata';
+  p.deliveredAt=appNow().toISOString();
+  save();
+  payslips();
+}
+
+function viewPayslip(i){
+  if(!validIndex(state.payslips,i)){alert('Busta paga non trovata.');return}
+  const p=state.payslips[i];
+  if(role==='director'&&!isOwnActivity(p)){alert('Non puoi consultare cedolini di un’altra attività.');return}
+  modal('Busta paga dipendente',`
+    <div id="slipPrint" class="card">
+      <div style="text-align:center;border-bottom:2px solid #14243a;padding-bottom:12px">
+        <h2>REPUBBLICA DI ALTHERION</h2><h3>CEDOLINO / BUSTA PAGA</h3>
+      </div>
+      <div class="formgrid" style="margin-top:16px">
+        <div><b>Datore di lavoro</b><br>${esc(p.activity)}</div>
+        <div><b>Dipendente</b><br>${esc(p.employee)}</div>
+        <div><b>Mansione</b><br>${esc(p.role||'—')}</div>
+        <div><b>Periodo retribuito</b><br>${esc(p.week)}</div>
+        <div><b>Data pagamento</b><br>${esc(p.payDate||'—')}</div>
+        <div><b>Data emissione</b><br>${safeDateLabel(p.createdAt)}</div>
+      </div>
+      <table style="margin-top:18px;min-width:0"><tbody>
+        ${p.ordinaryHours!==undefined?`
+          <tr><td>Ore ordinarie (${Number(p.ordinaryHours||0)} × ${money(p.regularRate)})</td><td style="text-align:right">${money(Number(p.ordinaryHours||0)*Number(p.regularRate||0))}</td></tr>
+          <tr><td>Ore straordinarie (${Number(p.overtimeHours||0)} × ${money(p.overtimeRate)})</td><td style="text-align:right">${money(Number(p.overtimeHours||0)*Number(p.overtimeRate||0))}</td></tr>`:''}
+        <tr><td>Retribuzione lorda</td><td style="text-align:right">${money(p.gross)}</td></tr>
+        <tr><td>Bonus e indennità</td><td style="text-align:right">${money(p.bonus)}</td></tr>
+        <tr><td>Trattenute</td><td style="text-align:right">− ${money(p.deductions)}</td></tr>
+        <tr><th>NETTO DA PAGARE</th><th style="text-align:right;font-size:19px">${money(p.net)}</th></tr>
+      </tbody></table>
+      <p style="margin-top:18px">Stato: <b>${esc(p.status)}</b></p>
+    </div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn" onclick="window.print()">Stampa / Salva PDF</button>
+      <button class="btn secondary" onclick="closeModal()">Chiudi</button>
+    </div>`);
+}
+
+function taxCalc(t){
+  const revenue=Number(t.revenue||0);
+  const rate=Number(t.rate||0);
+  const principal=revenue*rate/100;
+
+  const now=appNow();
+  const deadline=new Date(t.deadline);
+
+  if(!Number.isFinite(principal)||Number.isNaN(deadline.getTime())){
+    return {principal:0,fileFine:0,payFine:0,total:0};
+  }
+
+  const filedDate=t.filedAt?new Date(t.filedAt):now;
+  const paidDate=t.paidAt?new Date(t.paidAt):now;
+
+  const validFiledDate=Number.isNaN(filedDate.getTime())?now:filedDate;
+  const validPaidDate=Number.isNaN(paidDate.getTime())?now:paidDate;
+
+  const fileDays=Math.max(0,Math.ceil((validFiledDate-deadline)/86400000));
+  const payDays=Math.max(0,Math.ceil((validPaidDate-deadline)/86400000));
+
+  const fileFine=fileDays*principal*0.02;
+  const payFine=payDays*principal*0.02;
+
+  return {
+    principal,
+    fileFine,
+    payFine,
+    total:principal+fileFine+payFine
+  };
+}
+
+function taxes(){
+  const list=state.taxes.map((t,i)=>({...t,_i:i}))
+    .filter(t=>role!=='director'||isOwnActivity(t));
+  const rows=list.map(t=>{
+    const i=t._i,c=taxCalc(t);
+    return `<tr>
+      <td>${esc(t.activity)}</td><td>${esc(t.period)}</td>
+      <td>${esc(t.declarationDate||'—')}</td><td>${money(t.revenue)}</td>
+      <td>${Number(t.rate||0)}%</td><td>${money(c.principal)}</td>
+      <td>${money(c.fileFine+c.payFine)}</td><td><b>${money(c.total)}</b></td>
+      <td><span class="pill ${t.paid?'green':'gold'}">${t.paid?'Pagata':'Da pagare'}</span></td>
+      <td><div class="actions">
+        ${role==='director'?`<button class="btn small secondary" onclick="taxForm(${i})">Modifica</button>`:''}
+        ${role==='finance'&&!t.paid?`<button class="btn small success" onclick="collectTax(${i})">Registra incasso</button>`:''}
+      </div></td>
+    </tr>`;
+  }).join('');
+  $('view').innerHTML=`
+    <div class="pagehead">
+      <div><h1>Dichiarazione fatturato settimanale</h1><div class="muted">${role==='director'?'Dichiarazioni della tua attività':'Dichiarazioni fiscali delle attività della città'}</div></div>
+      ${role==='director'?'<button class="btn" onclick="taxForm()">+ Dichiara fatturato</button>':''}
+    </div>
+    <div class="notice">La dichiarazione si effettua da domenica 00:00 a lunedì 23:59 per la settimana appena conclusa. L’importo viene calcolato automaticamente in base all’aliquota della categoria. Dal martedì si applicano le more previste.</div>
+    <div class="tablewrap"><table><thead><tr><th>Attività</th><th>Settimana conclusa</th><th>Data dichiarazione</th><th>Fatturato</th><th>Tassa</th><th>Imposta</th><th>More</th><th>Totale da pagare</th><th>Pagamento</th><th>Azioni</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="10" class="empty">Nessuna dichiarazione fiscale</td></tr>'}</tbody></table></div>`;
+}
+function priorSaturday(date){
+  const d=new Date(date);
+  d.setHours(12,0,0,0);
+  const delta=(d.getDay()+1)%7;
+  d.setDate(d.getDate()-delta);
+  return d;
+}
+
+function taxForm(i=null){
+  if(!requireRole('director'))return;
+  if(i!==null&&!validIndex(state.taxes,i)){alert('Dichiarazione fiscale non trovata.');return}
+  const t=i===null?{}:state.taxes[i];
+  const acts=state.activities.filter(a=>a.id===currentActivityId);
+  const act=acts.find(a=>a.id===(t.activityId||currentActivityId))||acts[0];
+  if(!act){alert('Non risultano attività disponibili.');return}
+  if(i!==null&&t.paid){alert('Una dichiarazione già pagata non può essere modificata.');return}
+  const today=appNow();
+  const dateLabel=t.declarationDate||today.toLocaleDateString('it-IT');
+  const period=t.period||localDateInput(priorSaturday(today));
+  const rate=taxRateForActivity(act,t);
+  modal(i===null?'Dichiarazione fatturato settimanale':'Modifica dichiarazione fatturato',`
+    <form onsubmit="saveTax(event,${i===null?'null':i})">
+      <div class="field">
+        <label>Attività</label>
+        <select name="activityId" disabled>${acts.map(a=>`<option value="${esc(a.id)}" ${a.id===act.id?'selected':''}>${esc(a.name)} — ${esc(a.category)}</option>`).join('')}</select>
+        <input type="hidden" name="activityId" value="${esc(act.id)}">
+      </div>
+      <div class="formgrid" style="margin:12px 0">
+        <div class="field"><label>Fatturato settimanale ($)</label><input name="revenue" type="number" min="0" step="0.01" value="${Number(t.revenue||0)}" required oninput="previewTax()"></div>
+        <div class="field"><label>Data della dichiarazione</label><input name="declarationDate" value="${esc(dateLabel)}" readonly></div>
+        <div class="field"><label>Aliquota applicata</label><input name="rateDisplay" readonly value="${rate}%"></div>
+        <div class="field"><label>Importo settimanale da pagare</label><input name="dueDisplay" value="${money(Number(t.revenue||0)*rate/100)}" readonly></div>
+      </div>
+      <input type="hidden" name="taxIndex" value="${i===null?'':i}">
+      <div class="field"><label>Settimana conclusa (sabato)</label><input name="period" type="date" value="${esc(period)}" required></div>
+      <div class="notice">L’aliquota viene presa automaticamente dalla categoria dell’attività e non è modificabile dal direttore. Seleziona il sabato corrispondente alla settimana dichiarata.</div>
+      <button class="btn">${i===null?'Invia dichiarazione':'Salva modifiche'}</button>
+    </form>`);
+  previewTax();
+}
+
+function previewTax(){
+  const form=document.querySelector('#modalHost form');
+  if(!form)return;
+
+  const activityId=form.elements.namedItem('activityId')?.value||'';
+
+  const activity=state.activities.find(a=>a.id===activityId);
+
+  const revenue=Number(
+    form.elements.namedItem('revenue')?.value||0
+  );
+
+  const existingIndex=Number(
+    form.elements.namedItem('taxIndex')?.value
+  );
+
+  const existingTax=validIndex(state.taxes,existingIndex)
+    ?state.taxes[existingIndex]
+    :null;
+
+  const rate=taxRateForActivity(activity,existingTax);
+
+  const principal=revenue*rate/100;
+
+  const rateField=form.elements.namedItem('rateDisplay');
+  const dueField=form.elements.namedItem('dueDisplay');
+
+  if(rateField){
+    rateField.value=rate.toFixed(2)+'%';
+  }
+
+  if(dueField){
+    dueField.value=money(principal);
+  }
+}
+
+function saveTax(e,i=null){
+  e.preventDefault();
+  if(!requireRole('director'))return;
+
+  if(i!==null&&!validIndex(state.taxes,i)){
+    alert('Dichiarazione fiscale non trovata.');
+    return;
+  }
+
+  const now=appNow();
+  const f=new FormData(e.target);
+  const activityId=String(f.get('activityId')||'');
+  const a=state.activities.find(x=>x.id===activityId);
+  const revenue=Number(f.get('revenue'));
+
+  if(!a||a.id!==currentActivityId){
+    alert('Puoi dichiarare il fatturato soltanto per la tua attività.');
+    return;
+  }
+
+  if(!isValidNumber(revenue)){
+    alert('Inserisci un fatturato valido.');
+    return;
+  }
+
+  if(i!==null){
+    const old=state.taxes[i];
+    if(!isOwnActivity(old)||old.paid||old.activityId!==currentActivityId){
+      alert('Questa dichiarazione non può essere modificata.');
+      return;
+    }
+  }
+
+  const day=now.getDay();
+  if(i===null&&day!==0&&day!==1){
+    const proceed=confirm('La dichiarazione ordinaria è disponibile da domenica a lunedì. Vuoi comunque registrarla come tardiva?');
+    if(!proceed)return;
+  }
+
+  const period=String(f.get('period')||'');
+  const periodDate=parseLocalDate(period);
+  if(!periodDate||periodDate.getDay()!==6){
+    alert('La settimana conclusa deve corrispondere a una data di sabato.');
+    return;
+  }
+
+  const rate=taxRateForActivity(a,i===null?null:state.taxes[i]);
+  const deadline=new Date(periodDate);
+  deadline.setDate(deadline.getDate()+2);
+  deadline.setHours(23,59,59,999);
+
+  const row={
+    activityId:a.id,
+    activity:a.name,
+    period,
+    revenue,
+    rate,
+    deadline:deadline.toISOString(),
+    declarationDate:now.toLocaleDateString('it-IT')
+  };
+
+  if(i===null){
+    state.taxes.push({
+      ...row,
+      id:makeId('TAX'),
+      filedAt:now.toISOString(),
+      paid:false
+    });
+  }else{
+    const old=state.taxes[i];
+    Object.assign(old,row,{
+      filedAt:old.filedAt||now.toISOString(),
+      paid:false,
+      editedAt:now.toISOString()
+    });
+  }
+
+  save();
+  closeModal();
+  taxes();
+}
+
+function collectTax(i){
+  if(!requireRole('finance'))return;
+  if(!validIndex(state.taxes,i)){alert('Dichiarazione fiscale non trovata.');return}
+  const t=state.taxes[i];
+  if(t.paid){alert('Questa dichiarazione risulta già pagata.');return}
+  const c=taxCalc(t);
+  t.paid=true;
+  t.paidAt=appNow().toISOString();
+  t.paidTotal=c.total;
+  state.collections.push({
+    id:makeId('COLL'),
+    type:'Imposta settimanale',
+    taxId:t.id,
+    activityId:t.activityId,
+    activity:t.activity,
+    amount:c.total,
+    date:t.paidAt
+  });
+  save();
+  taxes();
+}
+
+function testTools(){
+  if(!requireRole('admin'))return;
+
+  const counts=[
+    ['Attività',state.activities.length],
+    ['Dipendenti registrati',state.employees.length],
+    ['Dichiarazioni fatturato',state.taxes.length],
+    ['Richieste buste paga',state.payrollRequests.length],
+    ['Dichiarazioni ore',state.workHours.length],
+    ['Buste paga create',state.payslips.length],
+    ['Cittadini disoccupati',state.unemployed.length],
+    ['Offerte lavoro',state.offers.length],
+    ['Incassi registrati',state.collections.length]
+  ];
+
+  const rows=counts.map(x=>`
+    <div class="card"><div class="muted">${x[0]}</div><div class="metric">${x[1]}</div></div>
+  `).join('');
+
+  $('view').innerHTML=`
+    <div class="pagehead">
+      <div><h1>Strumenti modalità test</h1><div class="muted">Qui puoi simulare l’intero lavoro dei dipartimenti e cancellare i dati di prova prima della pubblicazione.</div></div>
+      <span class="pill gold">TEST LOCALE</span>
+    </div>
+
+    <div class="notice warn">
+      <b>Importante:</b> questa pagina è disponibile soltanto nella modalità test locale. I diversi profili condividono gli stessi registri quando accedi da questo stesso browser. Non è un archivio condiviso via Internet con altri dispositivi.
+    </div>
+
+    <div class="grid">${rows}</div>
+
+    <div class="card" style="margin-bottom:15px">
+      <h3>Simula il giorno della settimana</h3>
+      <p class="muted">Puoi provare le scadenze senza aspettare il giorno reale. Imposta un sabato per inviare richieste busta paga, poi una domenica per registrare la consegna; usa domenica/lunedì per dichiarare il fatturato e martedì per provare le more.</p>
+      <form onsubmit="setSimDate(event)">
+        <div class="formgrid">
+          <div class="field"><label>Data simulata</label><input name="simDate" type="date" value="${esc(testDate||localDateInput())}" required></div>
+          <div class="field"><label>Data attualmente usata</label><input value="${appNow().toLocaleDateString('it-IT')} ${testDate?'(simulata)':'(reale)'}" readonly></div>
+        </div>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn">Applica data di test</button>
+          <button type="button" class="btn secondary" onclick="clearSimDate()">Torna alla data reale</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card" style="margin-bottom:15px">
+      <h3>Backup dei registri</h3>
+      <p class="muted">Scarica una copia JSON di tutte le registrazioni prima di azzerarle.</p>
+      <button class="btn secondary" onclick="downloadTestBackup()">Scarica backup completo</button>
+    </div>
+
+    <div class="card">
+      <h3>Azzeramento prima della pubblicazione</h3>
+      <p class="muted">Cancella tutte le attività, dichiarazioni, tasse, incassi, ore, richieste, buste paga, disoccupati e offerte. Le aliquote fiscali restano impostate. L’operazione non è reversibile, salvo backup.</p>
+      <button class="btn danger" onclick="resetTestData()">Cancella tutti i registri di prova</button>
+    </div>`;
+}
+
+function setSimDate(e){
+  e.preventDefault();
+  if(!requireRole('admin'))return;
+  const v=String(new FormData(e.target).get('simDate')||'');
+  if(!parseLocalDate(v)){alert('Inserisci una data valida.');return}
+  testDate=v;
+  localStorage.setItem('altherion_test_date',testDate);
+  alert('Data di test impostata su '+appNow().toLocaleDateString('it-IT')+'. Le nuove registrazioni useranno questa data.');
+  go('testtools');
+}
+
+function clearSimDate(){
+  if(!requireRole('admin'))return;
+  testDate='';
+  localStorage.removeItem('altherion_test_date');
+  alert('Da ora il portale userà la data reale del dispositivo.');
+  go('testtools');
+}
+
+function downloadTestBackup(){
+  if(!requireRole('admin'))return;
+  const payload={
+    exportedAt:appNow().toISOString(),
+    mode:'test-locale',
+    state
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='altherion-backup-test-'+localDateInput()+'.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function resetTestData(){
+  if(!requireRole('admin'))return;
+  if(!localTestMode||cloud){
+    alert('L’azzeramento è disponibile soltanto nella modalità test locale.');
+    return;
+  }
+  if(!confirm('ATTENZIONE: verranno cancellati tutti i registri di prova salvati in questo browser. Hai già scaricato un backup?'))return;
+  const typed=prompt('Per confermare, scrivi CANCELLA');
+  if(typed!=='CANCELLA'){
+    alert('Azzeramento annullato.');
+    return;
+  }
+  const keepRates={...state.rates};
+  state=normalizeState({...DEFAULT_STATE,rates:keepRates});
+  save();
+  updateDirectorActivityOptions();
+  alert('Tutti i registri di prova sono stati cancellati. Le aliquote sono state mantenute.');
+  go('testtools');
+}
+
+function settings(){
+  if(!requireRole('admin','finance'))return;
+  const rows=Object.entries(state.rates).map(([k,v])=>`
+    <div class="field"><label>${esc(k)} (%)</label><input type="number" min="0" step=".1" data-rate="${esc(k)}" value="${Number(v)}"></div>
+  `).join('');
+
+  $('view').innerHTML=`
+    <div class="pagehead">
+      <div><h1>Impostazioni economiche</h1><div class="muted">Aliquote fiscali modificabili dall'amministrazione e dal Dipartimento Finanze</div></div>
+    </div>
+    <div class="card">
+      <h3>Aliquote settimanali</h3>
+      <div class="formgrid">${rows}</div>
+      <button class="btn" style="margin-top:15px" onclick="saveRates()">Salva aliquote</button>
+    </div>
+    <div class="card" style="margin-top:15px">
+      <h3>Regole sussidio disoccupazione</h3>
+      <table>
+        <tr><th>Incassi ultime 3 settimane</th><th>Sussidio</th></tr>
+        <tr><td>$0 – $5.000</td><td>$10.000</td></tr>
+        <tr><td>$5.001 – $10.000</td><td>$5.000</td></tr>
+        <tr><td>Oltre $10.000</td><td>$0</td></tr>
+      </table>
+      <p class="muted">Requisiti: 15 giorni di residenza, 3 giorni di disoccupazione, nessun reato A/B, fedina pulita, saldo bancario massimo $10.000. Due rifiuti comportano blocco del sussidio.</p>
+    </div>
+    <div class="notice warn">Attenzione: questa è una demo. Non usare dati personali reali o credenziali reali. Per uso effettivo multiutente servono server, database e autenticazione individuale con autorizzazioni configurate.</div>`;
+}
+
+function saveRates(){
+  if(!requireRole('admin','finance'))return;
+  const inputs=[...document.querySelectorAll('[data-rate]')];
+  for(const input of inputs){
+    const value=Number(input.value);
+    if(!Number.isFinite(value)||value<0){
+      alert('Tutte le aliquote devono essere numeri non negativi.');
+      return;
+    }
+  }
+  inputs.forEach(input=>state.rates[input.dataset.rate]=Number(input.value));
+  save();
+  alert('Aliquote salvate.');
+  settings();
+}
+
+function modal(title,body){
+  $('modalHost').innerHTML=`
+    <div class="modalback" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <div class="modalhead">
+          <h2>${esc(title)}</h2>
+          <button class="close" onclick="closeModal()">Chiudi ✕</button>
+        </div>
+        ${body}
+      </div>
+    </div>`;
+}
+
+function closeModal(){
+  $('modalHost').innerHTML='';
+}
+
+updateDirectorActivityOptions();
+</script>
+</body>
+</html>
