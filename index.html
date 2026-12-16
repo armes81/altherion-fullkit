@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALTHERION RP - Full Kit</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#090d16;color:#f5f7fb;
+  font-family:Arial,sans-serif;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px
+}
+.container{
+  width:100%;max-width:480px;background:#111827;
+  border:1px solid #293449;border-radius:20px;
+  padding:28px;box-shadow:0 20px 60px #0008
+}
+.logo{text-align:center;margin-bottom:25px}
+.logo h1{font-size:29px;letter-spacing:3px;margin:0;color:#e5b94c}
+.logo p{font-size:11px;letter-spacing:3px;color:#94a3b8}
+.tag{
+  display:inline-block;background:#263449;color:#e5b94c;
+  border-radius:20px;padding:7px 13px;font-size:11px
+}
+label{display:block;color:#aab5c7;font-size:13px;margin:20px 0 9px}
+input{
+  width:100%;padding:16px;border-radius:10px;
+  background:#080e19;border:1px solid #344258;
+  color:white;font-size:21px;outline:none
+}
+input:focus{border-color:#e5b94c}
+.result{
+  margin-top:22px;padding:23px;border-radius:14px;
+  background:linear-gradient(135deg,#263449,#172235);
+  text-align:center;border:1px solid #46536a
+}
+.result small{color:#aab5c7;letter-spacing:2px;font-size:11px}
+.result h2{font-size:38px;color:#e5b94c;margin:12px 0}
+.result p{color:#aab5c7;font-size:13px;margin:0}
+button{
+  width:100%;padding:15px;margin-top:15px;border:0;
+  border-radius:10px;background:#e5b94c;color:#101827;
+  font-size:15px;font-weight:bold;cursor:pointer
+}
+button.secondary{background:#263449;color:white}
+table{width:100%;margin-top:24px;border-collapse:collapse;font-size:12px}
+th,td{padding:10px 5px;border-bottom:1px solid #293449;text-align:left}
+th{color:#e5b94c}
+td:last-child,th:last-child{text-align:right}
+.footer{text-align:center;color:#64748b;font-size:10px;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">
+    <h1>ALTHERION RP</h1>
+    <p>MECHANIC DEPARTMENT</p>
+    <span class="tag">FULL KIT CALCULATOR</span>
+  </div>
+
+  <label for="carPrice">PREZZO ORIGINALE DI ACQUISTO DELL'AUTO ($)</label>
+  <input id="carPrice" type="number" min="0" placeholder="Es. 90000" oninput="calculate()">
+
+  <div class="result">
+    <small>PREZZO FULL KIT DA FAR PAGARE</small>
+    <h2 id="kitPrice">0 $</h2>
+    <p id="carValue">Inserisci il prezzo dell'automobile</p>
+  </div>
+
+  <button onclick="copyQuote()">COPIA PREVENTIVO</button>
+  <button class="secondary" onclick="resetForm()">NUOVO PREVENTIVO</button>
+
+  <table>
+    <thead><tr><th>VALORE AUTOMOBILE</th><th>FULL KIT</th></tr></thead>
+    <tbody>
+      <tr><td>Fino a 15.000 $</td><td>500 $</td></tr>
+      <tr><td>15.001 – 30.000 $</td><td>800 $</td></tr>
+      <tr><td>30.001 – 50.000 $</td><td>1.200 $</td></tr>
+      <tr><td>50.001 – 80.000 $</td><td>1.800 $</td></tr>
+      <tr><td>80.001 – 120.000 $</td><td>2.500 $</td></tr>
+      <tr><td>120.001 – 180.000 $</td><td>3.500 $</td></tr>
+      <tr><td>180.001 – 250.000 $</td><td>4.500 $</td></tr>
+      <tr><td>250.001 – 350.000 $</td><td>6.000 $</td></tr>
+      <tr><td>350.001 – 500.000 $</td><td>8.000 $</td></tr>
+      <tr><td>Oltre 500.000 $</td><td>10.000 $</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer">ALTHERION ROLEPLAY · SISTEMA UFFICIALE MECCANICI</div>
+</div>
+
+<script>
+let currentKit = 0;
+function calculate(){
+  const price = Number(document.getElementById("carPrice").value);
+  const output = document.getElementById("kitPrice");
+  const detail = document.getElementById("carValue");
+
+  if(!price || price < 0){
+    currentKit = 0;
+    output.textContent = "0 $";
+    detail.textContent = "Inserisci il prezzo dell'automobile";
+    return;
+  }
+
+  if(price <= 15000) currentKit=500;
+  else if(price <= 30000) currentKit=800;
+  else if(price <= 50000) currentKit=1200;
+  else if(price <= 80000) currentKit=1800;
+  else if(price <= 120000) currentKit=2500;
+  else if(price <= 180000) currentKit=3500;
+  else if(price <= 250000) currentKit=4500;
+  else if(price <= 350000) currentKit=6000;
+  else if(price <= 500000) currentKit=8000;
+  else currentKit=10000;
+
+  output.textContent=currentKit.toLocaleString("it-IT")+" $";
+  detail.textContent="Valore auto: "+price.toLocaleString("it-IT")+" $";
+}
+
+function copyQuote(){
+  const price=Number(document.getElementById("carPrice").value);
+  if(!price || price < 0){
+    alert("Inserisci prima il prezzo dell'auto!");
+    return;
+  }
+  const quote="ALTHERION RP - PREVENTIVO FULL KIT\n"+
+  "Prezzo originale auto: "+price.toLocaleString("it-IT")+" $\n"+
+  "Costo Full Kit: "+currentKit.toLocaleString("it-IT")+" $\n"+
+  "Grazie per aver scelto Altherion RP!";
+  navigator.clipboard.writeText(quote)
+    .then(()=>alert("Preventivo copiato!"))
+    .catch(()=>alert(quote));
+}
+
+function resetForm(){
+  document.getElementById("carPrice").value="";
+  calculate();
+}
+</script>
+</body>
+</html>
