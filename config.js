@@ -1,4 +1,4 @@
 window.ALTHERION_CONFIG = {
   SUPABASE_URL: "https://rtbaniekljjicqutbzee.supabase.co",
-  SUPABASE_ANON_KEY: "INSERIRE_PUBLISHABLE_KEY"
+  SUPABASE_ANON_KEY: "sb_publishable_"
 };
