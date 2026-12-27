@@ -6,6 +6,7 @@
 <title>Portale Governo Altherion</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+
 <style>
 :root {
   --gold:#c9a44c;
@@ -19,7 +20,7 @@
 *{box-sizing:border-box}
 body{
   margin:0;background:var(--black);color:var(--white);
-  font-family:Arial, sans-serif;min-height:100vh;
+  font-family:Arial,sans-serif;min-height:100vh;
 }
 header{
   padding:25px 20px;text-align:center;
@@ -29,10 +30,10 @@ header{
 .logo{font-size:13px;letter-spacing:5px;color:var(--gold)}
 h1{font-size:clamp(25px,5vw,39px);color:var(--gold-light);margin:12px 0 5px}
 .subtitle{color:var(--muted);font-size:13px;letter-spacing:2px}
-main{width:min(100% - 30px,900px);margin:45px auto}
+main{width:min(100% - 30px,1000px);margin:35px auto}
 .panel{
   background:var(--panel);border:1px solid var(--line);
-  border-radius:12px;padding:28px;margin-bottom:20px;
+  border-radius:12px;padding:25px;margin-bottom:20px;
   box-shadow:0 12px 35px #0008;
 }
 h2{color:var(--gold);margin-top:0}
@@ -57,10 +58,38 @@ button:hover{background:var(--gold-light)}
   background:#101010;margin:12px 0;
 }
 .role h3{color:var(--gold);margin:0 0 7px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;flex-wrap:wrap;
+}
+.module-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:14px;margin-top:22px;
+}
+.module-button{
+  width:100%;min-height:90px;text-align:left;
+  background:#101010;color:var(--gold-light);
+  border:1px solid var(--line);padding:18px;
+  border-radius:9px;font-size:16px;
+}
+.module-button:hover{
+  background:#211b0e;border-color:var(--gold);
+}
+.module-button small{
+  display:block;color:var(--muted);
+  font-size:12px;font-weight:normal;margin-top:9px;
+}
+#moduleContent{
+  margin-top:25px;padding:22px;
+  border:1px solid var(--line);border-radius:9px;
+  background:#101010;min-height:130px;
+}
+#moduleContent h3{color:var(--gold-light);margin-top:0}
 footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -70,6 +99,7 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
 </header>
 
 <main>
+
   <section id="loginPanel" class="panel">
     <h2>Accesso al portale</h2>
     <p class="notice">Inserisci le credenziali del tuo account autorizzato.</p>
@@ -83,10 +113,12 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
 
       <button class="full" type="submit">ACCEDI AL SISTEMA</button>
     </form>
+
     <div id="message" role="status"></div>
   </section>
 
   <section id="dashboard" class="panel hidden">
+
     <div class="topbar">
       <div>
         <div class="logo">AREA RISERVATA</div>
@@ -94,13 +126,28 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
       </div>
       <button id="logoutButton">ESCI</button>
     </div>
+
     <div class="role">
       <h3 id="roleTitle">Ruolo</h3>
       <p id="roleDescription" class="notice"></p>
     </div>
-    <div id="modules"></div>
-    <p class="notice">I moduli operativi verranno attivati progressivamente dopo la verifica dei permessi e delle funzioni del database.</p>
+
+    <h2>Menu del tuo dipartimento</h2>
+    <div id="modules" class="module-grid"></div>
+
+    <div id="moduleContent">
+      <h3>Benvenuto nel portale</h3>
+      <p class="notice">
+        Seleziona una voce del menu per entrare nella relativa area.
+      </p>
+    </div>
+
+    <p class="notice">
+      Le funzioni operative verranno attivate progressivamente.
+    </p>
+
   </section>
+
 </main>
 
 <footer>PORTALE GOVERNO ALTHERION · ACCESSO RISERVATO</footer>
@@ -109,9 +156,15 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
 (() => {
   const config = window.ALTHERION_CONFIG;
 
-  if (!config || !config.SUPABASE_URL || !config.SUPABASE_ANON_KEY ||
-      !window.supabase) {
-    document.getElementById("message").textContent =
+  const loginPanel = document.getElementById("loginPanel");
+  const dashboard = document.getElementById("dashboard");
+  const message = document.getElementById("message");
+  const modulesBox = document.getElementById("modules");
+  const moduleContent = document.getElementById("moduleContent");
+
+  if (!config || !config.SUPABASE_URL ||
+      !config.SUPABASE_ANON_KEY || !window.supabase) {
+    message.textContent =
       "Configurazione non trovata. Controllare config.js.";
     return;
   }
@@ -120,10 +173,6 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
     config.SUPABASE_URL,
     config.SUPABASE_ANON_KEY
   );
-
-  const loginPanel = document.getElementById("loginPanel");
-  const dashboard = document.getElementById("dashboard");
-  const message = document.getElementById("message");
 
   const roleNames = {
     governo: "Governo",
@@ -134,20 +183,59 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
   };
 
   const roleDescriptions = {
-    governo: "Area amministrativa del Governo.",
+    governo: "Pannello amministrativo riservato al Governo.",
     finanze: "Area del Dipartimento delle Finanze.",
     lavoro: "Area del Dipartimento del Lavoro.",
-    direttore: "Area riservata alla gestione della propria attività.",
+    direttore: "Gestione della propria attività.",
     cittadino: "Area personale del cittadino."
   };
 
   const modules = {
-    governo: ["Amministrazione", "Finanze", "Lavoro", "Attività", "Cittadini"],
-    finanze: ["Attività e licenze", "Dichiarazioni", "Tasse", "Fondi aziendali"],
-    lavoro: ["Dipendenti", "Disoccupati", "NASpI", "Buste paga"],
-    direttore: ["La mia attività", "Dipendenti", "Fatturato", "Buste paga"],
-    cittadino: ["Domanda NASpI", "Stato delle richieste", "Profilo personale"]
+    governo: [
+      "Amministrazione",
+      "Finanze",
+      "Lavoro",
+      "Attività",
+      "Cittadini"
+    ],
+    finanze: [
+      "Attività e licenze",
+      "Dichiarazioni",
+      "Tasse",
+      "Fondi aziendali"
+    ],
+    lavoro: [
+      "Dipendenti",
+      "Disoccupati",
+      "NASpI",
+      "Buste paga"
+    ],
+    direttore: [
+      "La mia attività",
+      "Dipendenti",
+      "Fatturato",
+      "Buste paga"
+    ],
+    cittadino: [
+      "Domanda NASpI",
+      "Stato delle richieste",
+      "Profilo personale"
+    ]
   };
+
+  function openModule(name) {
+    moduleContent.replaceChildren();
+
+    const title = document.createElement("h3");
+    title.textContent = name;
+
+    const description = document.createElement("p");
+    description.className = "notice";
+    description.textContent =
+      "Questa sezione è stata predisposta. Le funzioni e i collegamenti al database verranno attivati nel prossimo passaggio.";
+
+    moduleContent.append(title, description);
+  }
 
   async function showDashboard(session) {
     message.textContent = "Verifica autorizzazioni in corso...";
@@ -159,6 +247,9 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
       .maybeSingle();
 
     if (error || !profile || !roleNames[profile.role]) {
+      await client.auth.signOut();
+      dashboard.classList.add("hidden");
+      loginPanel.classList.remove("hidden");
       message.textContent =
         "Profilo non trovato o ruolo non autorizzato. Contatta il Governo.";
       return;
@@ -173,58 +264,85 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
     document.getElementById("roleDescription").textContent =
       roleDescriptions[profile.role];
 
-    const modulesBox = document.getElementById("modules");
     modulesBox.replaceChildren();
 
-    (modules[profile.role] || []).forEach(name => {
-      const item = document.createElement("div");
-      item.className = "role";
-      const title = document.createElement("h3");
-      title.textContent = name;
-      const description = document.createElement("p");
-      description.className = "notice";
-      description.textContent = "Modulo da attivare e verificare.";
-      item.append(title, description);
-      modulesBox.append(item);
+    // Ogni account riceve esclusivamente il menu del proprio ruolo.
+    const allowedModules = modules[profile.role] || [];
+
+    allowedModules.forEach(name => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "module-button";
+      button.textContent = name;
+
+      const detail = document.createElement("small");
+      detail.textContent = "Apri sezione";
+      button.appendChild(detail);
+
+      button.addEventListener("click", () => openModule(name));
+      modulesBox.appendChild(button);
     });
+
+    moduleContent.replaceChildren();
+
+    const welcomeTitle = document.createElement("h3");
+    welcomeTitle.textContent = "Area " + roleNames[profile.role];
+
+    const welcomeText = document.createElement("p");
+    welcomeText.className = "notice";
+    welcomeText.textContent =
+      "Seleziona una voce del menu per accedere alla sezione.";
+
+    moduleContent.append(welcomeTitle, welcomeText);
 
     loginPanel.classList.add("hidden");
     dashboard.classList.remove("hidden");
     message.textContent = "";
   }
 
-  document.getElementById("loginForm").addEventListener("submit", async event => {
-    event.preventDefault();
-    message.textContent = "Accesso in corso...";
+  document.getElementById("loginForm").addEventListener(
+    "submit",
+    async event => {
+      event.preventDefault();
+      message.textContent = "Accesso in corso...";
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
 
-    const { data, error } = await client.auth.signInWithPassword({
-      email,
-      password
-    });
+      const { data, error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
 
-    if (error) {
-      message.textContent = "Accesso non riuscito. Controlla email e password.";
-      return;
+      if (error) {
+        message.textContent =
+          "Accesso non riuscito. Controlla email e password.";
+        return;
+      }
+
+      await showDashboard(data.session);
     }
+  );
 
-    await showDashboard(data.session);
-  });
-
-  document.getElementById("logoutButton").addEventListener("click", async () => {
-    await client.auth.signOut();
-    dashboard.classList.add("hidden");
-    loginPanel.classList.remove("hidden");
-    document.getElementById("loginForm").reset();
-    message.textContent = "Sei uscito dal portale.";
-  });
+  document.getElementById("logoutButton").addEventListener(
+    "click",
+    async () => {
+      await client.auth.signOut();
+      dashboard.classList.add("hidden");
+      loginPanel.classList.remove("hidden");
+      document.getElementById("loginForm").reset();
+      message.textContent = "Sei uscito dal portale.";
+    }
+  );
 
   client.auth.getSession().then(({ data }) => {
-    if (data.session) showDashboard(data.session);
+    if (data.session) {
+      showDashboard(data.session);
+    }
   });
+
 })();
 </script>
+
 </body>
 </html>
