@@ -261,17 +261,61 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
   updateLoginMode();
 
   
-  function openModule(name) {
+  async function openModule(name) {
     moduleContent.replaceChildren();
 if (name === "Attività attive") {
   const title = document.createElement("h3");
   title.textContent = "Attività attive";
 
-  const description = document.createElement("p");
-  description.className = "notice";
-  description.textContent = "Elenco delle attività registrate.";
+  const loading = document.createElement("p");
+  loading.textContent = "Caricamento attività...";
+  moduleContent.append(title, loading);
 
-  moduleContent.append(title, description);
+  const { data, error } = await supabase
+    .from("businesses")
+    .select("id, name, category, director_name, license_code, status")
+    .order("name");
+
+  loading.remove();
+
+  if (error) {
+    const message = document.createElement("p");
+    message.className = "notice";
+    message.textContent = "Errore nel caricamento delle attività.";
+    moduleContent.append(message);
+    console.error(error);
+    return;
+  }
+
+  const activeBusinesses = (data || []).filter(
+    business => business.status === "attiva"
+  );
+
+  if (activeBusinesses.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "notice";
+    empty.textContent = "Non ci sono ancora attività attive.";
+    moduleContent.append(empty);
+    return;
+  }
+
+  activeBusinesses.forEach(business => {
+    const card = document.createElement("div");
+    card.className = "notice";
+
+    const name = document.createElement("h4");
+    name.textContent = business.name;
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Categoria: " + business.category +
+      " | Direttore: " + business.director_name +
+      " | Licenza: " + (business.license_code || "Non disponibile");
+
+    card.append(name, details);
+    moduleContent.append(card);
+  });
+
   return;
 }
     if (name !== "Attività e licenze") {
