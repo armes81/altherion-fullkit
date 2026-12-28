@@ -272,21 +272,59 @@ if (name === "Attività attive") {
   loading.textContent = "Caricamento attività...";
   moduleContent.append(title, loading);
 
-  const { data, error } = await supabase
-    .from("businesses")
-    .select("id, name, category, director_name, license_code, status")
-    .order("name");
+  try {
+    const { data, error } = await supabase
+      .from("businesses")
+      .select("id, name, category, director_name, license_code, status")
+      .order("name");
 
-  loading.remove();
+    if (error) throw error;
 
-  if (error) {
+    loading.remove();
+
+    const activeBusinesses = (data || []).filter(
+      business => business.status === "attiva"
+    );
+
+    if (activeBusinesses.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "notice";
+      empty.textContent = "Non ci sono ancora attività attive.";
+      moduleContent.append(empty);
+      return;
+    }
+
+    activeBusinesses.forEach(business => {
+      const card = document.createElement("div");
+      card.className = "notice";
+
+      const name = document.createElement("h4");
+      name.textContent = business.name;
+
+      const details = document.createElement("p");
+      details.textContent =
+        "Categoria: " + business.category +
+        " | Direttore: " + business.director_name +
+        " | Licenza: " + (business.license_code || "Non disponibile");
+
+      card.append(name, details);
+      moduleContent.append(card);
+    });
+
+  } catch (error) {
+    loading.remove();
+
     const message = document.createElement("p");
     message.className = "notice";
-    message.textContent = "Errore nel caricamento delle attività.";
+    message.textContent =
+      "Errore: " + (error.message || "Impossibile caricare le attività.");
+
     moduleContent.append(message);
-    console.error(error);
-    return;
+    console.error("Errore Attività attive:", error);
   }
+
+  return;
+}
 
   const activeBusinesses = (data || []).filter(
     business => business.status === "attiva"
