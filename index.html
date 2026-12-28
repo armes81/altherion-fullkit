@@ -263,7 +263,17 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
   
   function openModule(name) {
     moduleContent.replaceChildren();
+if (name === "Attività attive") {
+  const title = document.createElement("h3");
+  title.textContent = "Attività attive";
 
+  const description = document.createElement("p");
+  description.className = "notice";
+  description.textContent = "Elenco delle attività registrate.";
+
+  moduleContent.append(title, description);
+  return;
+}
     if (name !== "Attività e licenze") {
       const title = document.createElement("h3");
       title.textContent = name;
