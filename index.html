@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -38,7 +39,7 @@ main{width:min(100% - 30px,1000px);margin:35px auto}
 }
 h2{color:var(--gold);margin-top:0}
 label{display:block;color:var(--muted);font-size:13px;margin:17px 0 7px}
-input{
+input,select{
   width:100%;padding:14px;background:#090909;
   border:1px solid #49402d;border-radius:7px;
   color:white;font-size:15px;
@@ -51,6 +52,7 @@ button{
 button:hover{background:var(--gold-light)}
 .full{width:100%;margin-top:22px}
 .hidden{display:none!important}
+[hidden]{display:none!important}
 .notice{color:var(--muted);font-size:13px;line-height:1.6}
 #message{margin-top:18px;line-height:1.5;color:var(--gold-light)}
 .role{
@@ -105,8 +107,22 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
     <p class="notice">Inserisci le credenziali del tuo account autorizzato.</p>
 
     <form id="loginForm">
-      <label for="email">Email</label>
-      <input id="email" type="email" autocomplete="username" required>
+
+      <label for="loginMode">Tipo di accesso</label>
+      <select id="loginMode">
+        <option value="istituzionale">Accesso istituzionale</option>
+        <option value="direttore">Direttore attività</option>
+      </select>
+
+      <div id="emailGroup">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username">
+      </div>
+
+      <div id="accessCodeGroup" hidden>
+        <label for="accessCode">Codice attività</label>
+        <input id="accessCode" type="text" autocomplete="username">
+      </div>
 
       <label for="password">Password</label>
       <input id="password" type="password" autocomplete="current-password" required>
@@ -161,6 +177,11 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
   const message = document.getElementById("message");
   const modulesBox = document.getElementById("modules");
   const moduleContent = document.getElementById("moduleContent");
+
+  const loginMode = document.getElementById("loginMode");
+  const email = document.getElementById("email");
+  const accessCode = document.getElementById("accessCode");
+  const passwordInput = document.getElementById("password");
 
   if (!config || !config.SUPABASE_URL ||
       !config.SUPABASE_ANON_KEY || !window.supabase) {
@@ -223,6 +244,22 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
     ]
   };
 
+  function updateLoginMode() {
+    const isDirector = loginMode.value === "direttore";
+
+    document.getElementById("emailGroup").hidden = isDirector;
+    document.getElementById("accessCodeGroup").hidden = !isDirector;
+
+    email.required = !isDirector;
+    accessCode.required = isDirector;
+
+    email.disabled = isDirector;
+    accessCode.disabled = !isDirector;
+  }
+
+  loginMode.addEventListener("change", updateLoginMode);
+  updateLoginMode();
+
   function openModule(name) {
     moduleContent.replaceChildren();
 
@@ -266,7 +303,6 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
 
     modulesBox.replaceChildren();
 
-    // Ogni account riceve esclusivamente il menu del proprio ruolo.
     const allowedModules = modules[profile.role] || [];
 
     allowedModules.forEach(name => {
@@ -306,21 +342,62 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
       event.preventDefault();
       message.textContent = "Accesso in corso...";
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
+      const password = passwordInput.value;
 
-      const { data, error } = await client.auth.signInWithPassword({
-        email,
-        password
-      });
+      try {
+        if (loginMode.value === "direttore") {
+          const { data, error } = await client.functions.invoke(
+            "login-direttore",
+            {
+              body: {
+                access_code: accessCode.value.trim(),
+                password: password
+              }
+            }
+          );
 
-      if (error) {
+          if (error || !data?.session) {
+            console.error("Errore login direttore:", error, data);
+            message.textContent =
+              "Accesso non riuscito. Controlla codice attività e password.";
+            return;
+          }
+
+          const { data: sessionData, error: sessionError } =
+            await client.auth.setSession({
+              access_token: data.session.access_token,
+              refresh_token: data.session.refresh_token
+            });
+
+          if (sessionError || !sessionData.session) {
+            console.error("Errore sessione:", sessionError);
+            message.textContent =
+              "Errore durante l'apertura della sessione.";
+            return;
+          }
+
+          await showDashboard(sessionData.session);
+          return;
+        }
+
+        const { data, error } = await client.auth.signInWithPassword({
+          email: email.value.trim(),
+          password
+        });
+
+        if (error) {
+          message.textContent =
+            "Accesso non riuscito. Controlla email e password.";
+          return;
+        }
+
+        await showDashboard(data.session);
+
+      } catch (error) {
+        console.error("Errore durante l'accesso:", error);
         message.textContent =
-          "Accesso non riuscito. Controlla email e password.";
-        return;
+          "Problema di connessione. Riprova tra qualche momento.";
       }
-
-      await showDashboard(data.session);
     }
   );
 
@@ -331,6 +408,7 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
       dashboard.classList.add("hidden");
       loginPanel.classList.remove("hidden");
       document.getElementById("loginForm").reset();
+      updateLoginMode();
       message.textContent = "Sei uscito dal portale.";
     }
   );
