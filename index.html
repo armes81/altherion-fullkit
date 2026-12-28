@@ -50,6 +50,7 @@ button{
   font-weight:bold;cursor:pointer;font-size:14px;
 }
 button:hover{background:var(--gold-light)}
+button:disabled{opacity:.6;cursor:not-allowed}
 .full{width:100%;margin-top:22px}
 .hidden{display:none!important}
 [hidden]{display:none!important}
@@ -220,12 +221,12 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
       "Cittadini"
     ],
     finanze: [
-  "Attività e licenze",
-  "Attività attive",
-  "Dichiarazioni",
-  "Tasse",
-  "Fondi aziendali"
-],
+      "Attività e licenze",
+      "Attività attive",
+      "Dichiarazioni",
+      "Tasse",
+      "Fondi aziendali"
+    ],
     lavoro: [
       "Dipendenti",
       "Disoccupati",
@@ -261,102 +262,73 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
   loginMode.addEventListener("change", updateLoginMode);
   updateLoginMode();
 
-  
   async function openModule(name) {
     moduleContent.replaceChildren();
-if (name === "Attività attive") {
-  const title = document.createElement("h3");
-  title.textContent = "Attività attive";
 
-  const loading = document.createElement("p");
-  loading.textContent = "Caricamento attività...";
-  moduleContent.append(title, loading);
+    if (name === "Attività attive") {
+      const title = document.createElement("h3");
+      title.textContent = "Attività attive";
 
-  try {
-    const { data, error } = await supabase
-      .from("businesses")
-      .select("id, name, category, director_name, license_code, status")
-      .order("name");
+      const loading = document.createElement("p");
+      loading.textContent = "Caricamento attività...";
 
-    if (error) throw error;
+      moduleContent.append(title, loading);
 
-    loading.remove();
+      try {
+        const { data, error } = await client
+          .from("businesses")
+          .select("id, name, category, director_name, license_code, status")
+          .order("name");
 
-    const activeBusinesses = (data || []).filter(
-      business => business.status === "attiva"
-    );
+        if (error) throw error;
 
-    if (activeBusinesses.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "notice";
-      empty.textContent = "Non ci sono ancora attività attive.";
-      moduleContent.append(empty);
+        loading.remove();
+
+        const activeBusinesses = (data || []).filter(
+          business => business.status === "attiva"
+        );
+
+        if (activeBusinesses.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "notice";
+          empty.textContent = "Non ci sono ancora attività attive.";
+          moduleContent.append(empty);
+          return;
+        }
+
+        activeBusinesses.forEach(business => {
+          const card = document.createElement("div");
+          card.className = "role";
+
+          const businessName = document.createElement("h3");
+          businessName.textContent = business.name;
+
+          const details = document.createElement("p");
+          details.className = "notice";
+          details.textContent =
+            "Categoria: " + business.category +
+            " | Direttore: " + business.director_name +
+            " | Licenza: " + (business.license_code || "Non disponibile");
+
+          card.append(businessName, details);
+          moduleContent.append(card);
+        });
+
+      } catch (error) {
+        loading.remove();
+
+        const errorMessage = document.createElement("p");
+        errorMessage.className = "notice";
+        errorMessage.textContent =
+          "Errore: " + (error.message || "Impossibile caricare le attività.");
+
+        moduleContent.append(errorMessage);
+        console.error("Errore Attività attive:", error);
+      }
+
       return;
     }
 
-    activeBusinesses.forEach(business => {
-      const card = document.createElement("div");
-      card.className = "notice";
-
-      const name = document.createElement("h4");
-      name.textContent = business.name;
-
-      const details = document.createElement("p");
-      details.textContent =
-        "Categoria: " + business.category +
-        " | Direttore: " + business.director_name +
-        " | Licenza: " + (business.license_code || "Non disponibile");
-
-      card.append(name, details);
-      moduleContent.append(card);
-    });
-
-  } catch (error) {
-    loading.remove();
-
-    const message = document.createElement("p");
-    message.className = "notice";
-    message.textContent =
-      "Errore: " + (error.message || "Impossibile caricare le attività.");
-
-    moduleContent.append(message);
-    console.error("Errore Attività attive:", error);
-  }
-
-  return;
-}
-
-  const activeBusinesses = (data || []).filter(
-    business => business.status === "attiva"
-  );
-
-  if (activeBusinesses.length === 0) {
-    const empty = document.createElement("p");
-    empty.className = "notice";
-    empty.textContent = "Non ci sono ancora attività attive.";
-    moduleContent.append(empty);
-    return;
-  }
-
-  activeBusinesses.forEach(business => {
-    const card = document.createElement("div");
-    card.className = "notice";
-
-    const name = document.createElement("h4");
-    name.textContent = business.name;
-
-    const details = document.createElement("p");
-    details.textContent =
-      "Categoria: " + business.category +
-      " | Direttore: " + business.director_name +
-      " | Licenza: " + (business.license_code || "Non disponibile");
-
-    card.append(name, details);
-    moduleContent.append(card);
-  });
-
-  return;
-}
     if (name !== "Attività e licenze") {
       const title = document.createElement("h3");
       title.textContent = name;
@@ -490,7 +462,6 @@ if (name === "Attività attive") {
           card.appendChild(warning);
 
           result.appendChild(card);
-
           document.getElementById("businessForm").reset();
 
         } catch (error) {
@@ -504,7 +475,6 @@ if (name === "Attività attive") {
     );
   }
 
-
   async function showDashboard(session) {
     message.textContent = "Verifica autorizzazioni in corso...";
 
@@ -515,6 +485,8 @@ if (name === "Attività attive") {
       .maybeSingle();
 
     if (error || !profile || !roleNames[profile.role]) {
+      console.error("Errore verifica profilo:", error, profile);
+
       await client.auth.signOut();
       dashboard.classList.add("hidden");
       loginPanel.classList.remove("hidden");
@@ -617,6 +589,7 @@ if (name === "Attività attive") {
         });
 
         if (error) {
+          console.error("Errore accesso istituzionale:", error);
           message.textContent =
             "Accesso non riuscito. Controlla email e password.";
           return;
@@ -644,7 +617,12 @@ if (name === "Attività attive") {
     }
   );
 
-  client.auth.getSession().then(({ data }) => {
+  client.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      console.error("Errore recupero sessione:", error);
+      return;
+    }
+
     if (data.session) {
       showDashboard(data.session);
     }
