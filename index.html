@@ -260,19 +260,157 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
   loginMode.addEventListener("change", updateLoginMode);
   updateLoginMode();
 
+  
   function openModule(name) {
     moduleContent.replaceChildren();
 
-    const title = document.createElement("h3");
-    title.textContent = name;
+    if (name !== "Attività e licenze") {
+      const title = document.createElement("h3");
+      title.textContent = name;
 
-    const description = document.createElement("p");
-    description.className = "notice";
-    description.textContent =
-      "Questa sezione è stata predisposta. Le funzioni e i collegamenti al database verranno attivati nel prossimo passaggio.";
+      const description = document.createElement("p");
+      description.className = "notice";
+      description.textContent =
+        "Questa sezione verrà attivata nei prossimi passaggi.";
 
-    moduleContent.append(title, description);
+      moduleContent.append(title, description);
+      return;
+    }
+
+    moduleContent.innerHTML = `
+      <h3>Registrazione nuova attività</h3>
+      <p class="notice">
+        Compila i dati per creare l'attività e l'account del direttore.
+      </p>
+
+      <form id="businessForm">
+        <label>Nome attività</label>
+        <input id="businessName" required>
+
+        <label>Categoria attività</label>
+        <select id="businessCategory" required>
+          <option value="">Seleziona categoria</option>
+          <option value="locale">Locale</option>
+          <option value="bar">Bar</option>
+          <option value="pub">Pub</option>
+          <option value="tabacchi">Tabacchi</option>
+          <option value="concessionario">Concessionario</option>
+          <option value="concessionario_meccanico">Concessionario + meccanico</option>
+          <option value="meccanico">Meccanico</option>
+          <option value="armeria">Armeria</option>
+          <option value="altro">Altro</option>
+        </select>
+
+        <label>Nome direttore</label>
+        <input id="directorName" required>
+
+        <label>Cognome direttore</label>
+        <input id="directorSurname" required>
+
+        <label>Telefono</label>
+        <input id="businessPhone" type="tel">
+
+        <label>Data apertura</label>
+        <input id="openingDate" type="date">
+
+        <button class="full" type="submit">
+          CREA ATTIVITÀ E CREDENZIALI
+        </button>
+      </form>
+
+      <div id="businessMessage" role="status"></div>
+      <div id="businessResult"></div>
+    `;
+
+    document.getElementById("businessForm").addEventListener(
+      "submit",
+      async event => {
+        event.preventDefault();
+
+        const result = document.getElementById("businessResult");
+        const status = document.getElementById("businessMessage");
+        const submitButton = event.submitter;
+
+        submitButton.disabled = true;
+        status.textContent = "Creazione attività in corso...";
+        result.replaceChildren();
+
+        try {
+          const { data, error } = await client.functions.invoke(
+            "crea-direttore",
+            {
+              body: {
+                business_name:
+                  document.getElementById("businessName").value.trim(),
+                category:
+                  document.getElementById("businessCategory").value,
+                director_name:
+                  document.getElementById("directorName").value.trim(),
+                director_surname:
+                  document.getElementById("directorSurname").value.trim(),
+                phone:
+                  document.getElementById("businessPhone").value.trim(),
+                opening_date:
+                  document.getElementById("openingDate").value || null
+              }
+            }
+          );
+
+          if (error || !data?.success) {
+            console.error("Errore creazione attività:", error, data);
+            status.textContent =
+              data?.error || "Creazione non riuscita. Controlla i dati e riprova.";
+            return;
+          }
+
+          status.textContent = "Attività creata correttamente.";
+
+          const card = document.createElement("div");
+          card.className = "role";
+
+          const heading = document.createElement("h3");
+          heading.textContent = "Credenziali generate";
+
+          const details = [
+            ["Attività", data.business.name],
+            ["Categoria", data.business.category],
+            ["Licenza", data.business.license_code],
+            ["Codice fiscale aziendale", data.business.company_tax_code],
+            ["Codice attività", data.business.access_code],
+            ["Direttore", data.director.name],
+            ["Password direttore", data.director.password]
+          ];
+
+          card.appendChild(heading);
+
+          details.forEach(([label, value]) => {
+            const line = document.createElement("p");
+            line.className = "notice";
+            line.textContent = label + ": " + (value || "—");
+            card.appendChild(line);
+          });
+
+          const warning = document.createElement("p");
+          warning.className = "notice";
+          warning.textContent =
+            "IMPORTANTE: consegna al direttore il codice attività e la password. Conserva queste credenziali in modo sicuro.";
+          card.appendChild(warning);
+
+          result.appendChild(card);
+
+          document.getElementById("businessForm").reset();
+
+        } catch (error) {
+          console.error(error);
+          status.textContent =
+            "Errore di connessione. Riprova tra qualche momento.";
+        } finally {
+          submitButton.disabled = false;
+        }
+      }
+    );
   }
+
 
   async function showDashboard(session) {
     message.textContent = "Verifica autorizzazioni in corso...";
