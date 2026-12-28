@@ -90,6 +90,21 @@ button:disabled{opacity:.6;cursor:not-allowed}
 }
 #moduleContent h3{color:var(--gold-light);margin-top:0}
 footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
+.tax-row{
+  display:grid;
+  grid-template-columns:minmax(120px,1fr) minmax(100px,160px) auto;
+  align-items:center;
+  gap:12px;
+  padding:14px 0;
+  border-bottom:1px solid var(--line);
+}
+.tax-row strong{color:var(--gold-light)}
+.tax-row input{width:100%;margin:0}
+.tax-row button{white-space:nowrap}
+@media(max-width:500px){
+  .tax-row{grid-template-columns:1fr 1fr}
+  .tax-row button{grid-column:1/-1}
+}
 </style>
 </head>
 
@@ -262,8 +277,112 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
   loginMode.addEventListener("change", updateLoginMode);
   updateLoginMode();
 
+  async function openTaxRates() {
+    moduleContent.replaceChildren();
+
+    const title = document.createElement("h3");
+    title.textContent = "Aliquote fiscali";
+
+    const description = document.createElement("p");
+    description.className = "notice";
+    description.textContent =
+      "Modifica la percentuale fiscale per ogni categoria di attività.";
+
+    const list = document.createElement("div");
+    const status = document.createElement("p");
+    status.className = "notice";
+
+    moduleContent.append(title, description, list, status);
+    status.textContent = "Caricamento aliquote...";
+
+    try {
+      const { data, error } = await client
+        .from("tax_rates")
+        .select("id, category, rate_percent")
+        .order("category");
+
+      if (error) throw error;
+
+      list.replaceChildren();
+
+      if (!data || data.length === 0) {
+        status.textContent = "Non sono presenti aliquote fiscali.";
+        return;
+      }
+
+      status.textContent = "";
+
+      data.forEach(rate => {
+        const row = document.createElement("div");
+        row.className = "tax-row";
+
+        const category = document.createElement("strong");
+        category.textContent = rate.category;
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.max = "100";
+        input.step = "0.01";
+        input.value = rate.rate_percent;
+        input.setAttribute("aria-label", "Aliquota " + rate.category);
+
+        const saveButton = document.createElement("button");
+        saveButton.type = "button";
+        saveButton.textContent = "Salva";
+
+        saveButton.addEventListener("click", async () => {
+          const value = Number(input.value);
+
+          if (!Number.isFinite(value) || value < 0 || value > 100) {
+            alert("Inserisci una percentuale compresa tra 0 e 100.");
+            return;
+          }
+
+          saveButton.disabled = true;
+          saveButton.textContent = "Salvataggio...";
+
+          try {
+            const { error: updateError } = await client
+              .from("tax_rates")
+              .update({
+                rate_percent: value,
+                updated_at: new Date().toISOString()
+              })
+              .eq("id", rate.id);
+
+            if (updateError) throw updateError;
+
+            rate.rate_percent = value;
+            alert("Aliquota di " + rate.category + " salvata correttamente.");
+
+          } catch (error) {
+            console.error("Errore salvataggio aliquota:", error);
+            alert("Errore nel salvataggio: " + error.message);
+          } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = "Salva";
+          }
+        });
+
+        row.append(category, input, saveButton);
+        list.appendChild(row);
+      });
+
+    } catch (error) {
+      console.error("Errore caricamento aliquote:", error);
+      status.textContent =
+        "Errore nel caricamento delle aliquote: " + error.message;
+    }
+  }
+
   async function openModule(name) {
     moduleContent.replaceChildren();
+
+    if (name === "Tasse") {
+      await openTaxRates();
+      return;
+    }
 
     if (name === "Attività attive") {
       const title = document.createElement("h3");
@@ -330,62 +449,6 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
     }
 
     if (name !== "Attività e licenze") {
-      if (name === "Tasse") {
-  const { data, error } = await client
-    .from("tax_rates")
-    .select("*")
-    .order("category");
-
-  if (error) {
-    content.innerHTML = `<p>Errore: ${error.message}</p>`;
-    return;
-  }
-
-  content.innerHTML = `
-    <h2>Aliquote fiscali</h2>
-    <p>Modifica la percentuale per ogni categoria.</p>
-    <div id="taxRatesList"></div>
-  `;
-
-  const list = document.getElementById("taxRatesList");
-
-  data.forEach(rate => {
-    const item = document.createElement("div");
-    item.style.marginBottom = "15px";
-    item.innerHTML = `
-      <strong>${rate.category}</strong>
-      <input type="number" min="0" step="0.01"
-        value="${rate.rate_percent}" id="rate-${rate.id}">
-      <button id="save-${rate.id}">Salva</button>
-    `;
-    list.appendChild(item);
-
-    document.getElementById(`save-${rate.id}`).onclick = async () => {
-      const value = Number(document.getElementById(`rate-${rate.id}`).value);
-
-      if (!Number.isFinite(value) || value < 0) {
-        alert("Inserisci una percentuale valida.");
-        return;
-      }
-
-      const { error } = await client
-        .from("tax_rates")
-        .update({
-          rate_percent: value,
-          updated_at: new Date().toISOString()
-        })
-        .eq("id", rate.id);
-
-      if (error) {
-        alert("Errore nel salvataggio: " + error.message);
-      } else {
-        alert("Aliquota salvata!");
-      }
-    };
-  });
-
-  return;
-}
       const title = document.createElement("h3");
       title.textContent = name;
 
