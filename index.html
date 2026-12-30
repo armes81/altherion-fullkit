@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -7,945 +6,129 @@
 <title>Portale Governo Altherion</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-
 <style>
-:root {
-  --gold:#c9a44c;
-  --gold-light:#f0d58b;
-  --black:#090909;
-  --panel:#151515;
-  --line:#39301d;
-  --white:#f5f1e8;
-  --muted:#aaa397;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--black);color:var(--white);
-  font-family:Arial,sans-serif;min-height:100vh;
-}
-header{
-  padding:25px 20px;text-align:center;
-  border-bottom:1px solid var(--line);
-  background:linear-gradient(180deg,#1b170e,#090909);
-}
-.logo{font-size:13px;letter-spacing:5px;color:var(--gold)}
-h1{font-size:clamp(25px,5vw,39px);color:var(--gold-light);margin:12px 0 5px}
-.subtitle{color:var(--muted);font-size:13px;letter-spacing:2px}
-main{width:min(100% - 30px,1000px);margin:35px auto}
-.panel{
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:12px;padding:25px;margin-bottom:20px;
-  box-shadow:0 12px 35px #0008;
-}
-h2{color:var(--gold);margin-top:0}
-label{display:block;color:var(--muted);font-size:13px;margin:17px 0 7px}
-input,select{
-  width:100%;padding:14px;background:#090909;
-  border:1px solid #49402d;border-radius:7px;
-  color:white;font-size:15px;
-}
-button{
-  padding:13px 20px;border:0;border-radius:7px;
-  background:var(--gold);color:#17120a;
-  font-weight:bold;cursor:pointer;font-size:14px;
-}
-button:hover{background:var(--gold-light)}
-button:disabled{opacity:.6;cursor:not-allowed}
-.full{width:100%;margin-top:22px}
-.hidden{display:none!important}
-[hidden]{display:none!important}
-.notice{color:var(--muted);font-size:13px;line-height:1.6}
-#message{margin-top:18px;line-height:1.5;color:var(--gold-light)}
-.role{
-  border:1px solid var(--line);padding:17px;border-radius:8px;
-  background:#101010;margin:12px 0;
-}
-.role h3{color:var(--gold);margin:0 0 7px}
-.topbar{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:12px;flex-wrap:wrap;
-}
-.module-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:14px;margin-top:22px;
-}
-.module-button{
-  width:100%;min-height:90px;text-align:left;
-  background:#101010;color:var(--gold-light);
-  border:1px solid var(--line);padding:18px;
-  border-radius:9px;font-size:16px;
-}
-.module-button:hover{
-  background:#211b0e;border-color:var(--gold);
-}
-.module-button small{
-  display:block;color:var(--muted);
-  font-size:12px;font-weight:normal;margin-top:9px;
-}
-#moduleContent{
-  margin-top:25px;padding:22px;
-  border:1px solid var(--line);border-radius:9px;
-  background:#101010;min-height:130px;
-}
-#moduleContent h3{color:var(--gold-light);margin-top:0}
-footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
-.tax-row{
-  display:grid;
-  grid-template-columns:minmax(120px,1fr) minmax(100px,160px) auto;
-  align-items:center;
-  gap:12px;
-  padding:14px 0;
-  border-bottom:1px solid var(--line);
-}
-.tax-row strong{color:var(--gold-light)}
-.tax-row input{width:100%;margin:0}
-.tax-row button{white-space:nowrap}
-@media(max-width:500px){
-  .tax-row{grid-template-columns:1fr 1fr}
-  .tax-row button{grid-column:1/-1}
-}
+:root{--gold:#c9a44c;--gold-light:#f0d58b;--black:#090909;--panel:#151515;--line:#39301d;--white:#f5f1e8;--muted:#aaa397}
+*{box-sizing:border-box}body{margin:0;background:var(--black);color:var(--white);font-family:Arial,sans-serif;min-height:100vh}
+header{padding:25px 20px;text-align:center;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#1b170e,#090909)}
+.logo{font-size:13px;letter-spacing:5px;color:var(--gold)}h1{font-size:clamp(25px,5vw,39px);color:var(--gold-light);margin:12px 0 5px}
+.subtitle{color:var(--muted);font-size:13px;letter-spacing:2px}main{width:min(100% - 30px,1000px);margin:35px auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:25px;margin-bottom:20px;box-shadow:0 12px 35px #0008}
+h2{color:var(--gold);margin-top:0}label{display:block;color:var(--muted);font-size:13px;margin:17px 0 7px}
+input,select,textarea{width:100%;padding:14px;background:#090909;border:1px solid #49402d;border-radius:7px;color:white;font-size:15px}
+button{padding:13px 20px;border:0;border-radius:7px;background:var(--gold);color:#17120a;font-weight:bold;cursor:pointer;font-size:14px}
+button:hover{background:var(--gold-light)}button:disabled{opacity:.6;cursor:not-allowed}.full{width:100%;margin-top:22px}
+.hidden,[hidden]{display:none!important}.notice{color:var(--muted);font-size:13px;line-height:1.6}#message,#businessMessage{margin-top:18px;line-height:1.5;color:var(--gold-light)}
+.role{border:1px solid var(--line);padding:17px;border-radius:8px;background:#101010;margin:12px 0}
+.role h3{color:var(--gold);margin:0 0 7px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:22px}
+.module-button{width:100%;min-height:90px;text-align:left;background:#101010;color:var(--gold-light);border:1px solid var(--line);padding:18px;border-radius:9px;font-size:16px}
+.module-button:hover{background:#211b0e;border-color:var(--gold)}.module-button small{display:block;color:var(--muted);font-size:12px;font-weight:normal;margin-top:9px}
+#moduleContent{margin-top:25px;padding:22px;border:1px solid var(--line);border-radius:9px;background:#101010;min-height:130px}
+#moduleContent h3{color:var(--gold-light);margin-top:0}footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
+.tax-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(100px,160px) auto;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tax-row strong{color:var(--gold-light)}.tax-row input{width:100%;margin:0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.danger{background:#8b3030;color:white}
+@media(max-width:500px){.tax-row{grid-template-columns:1fr 1fr}.tax-row button{grid-column:1/-1}}
 </style>
 </head>
-
 <body>
-
-<header>
-  <div class="logo">REPUBBLICA DI ALTHERION</div>
-  <h1>PORTALE GOVERNATIVO</h1>
-  <div class="subtitle">SISTEMA ISTITUZIONALE UFFICIALE</div>
-</header>
-
+<header><div class="logo">REPUBBLICA DI ALTHERION</div><h1>PORTALE GOVERNATIVO</h1><div class="subtitle">SISTEMA ISTITUZIONALE UFFICIALE</div></header>
 <main>
-
-  <section id="loginPanel" class="panel">
-    <h2>Accesso al portale</h2>
-    <p class="notice">Inserisci le credenziali del tuo account autorizzato.</p>
-
-    <form id="loginForm">
-
-      <label for="loginMode">Tipo di accesso</label>
-      <select id="loginMode">
-        <option value="istituzionale">Accesso istituzionale</option>
-        <option value="direttore">Direttore attività</option>
-      </select>
-
-      <div id="emailGroup">
-        <label for="email">Email</label>
-        <input id="email" type="email" autocomplete="username">
-      </div>
-
-      <div id="accessCodeGroup" hidden>
-        <label for="accessCode">Codice attività</label>
-        <input id="accessCode" type="text" autocomplete="username">
-      </div>
-
-      <label for="password">Password</label>
-      <input id="password" type="password" autocomplete="current-password" required>
-
-      <button class="full" type="submit">ACCEDI AL SISTEMA</button>
-    </form>
-
-    <div id="message" role="status"></div>
-  </section>
-
-  <section id="dashboard" class="panel hidden">
-
-    <div class="topbar">
-      <div>
-        <div class="logo">AREA RISERVATA</div>
-        <h2 id="welcome">Benvenuto</h2>
-      </div>
-      <button id="logoutButton">ESCI</button>
-    </div>
-
-    <div class="role">
-      <h3 id="roleTitle">Ruolo</h3>
-      <p id="roleDescription" class="notice"></p>
-    </div>
-
-    <h2>Menu del tuo dipartimento</h2>
-    <div id="modules" class="module-grid"></div>
-
-    <div id="moduleContent">
-      <h3>Benvenuto nel portale</h3>
-      <p class="notice">
-        Seleziona una voce del menu per entrare nella relativa area.
-      </p>
-    </div>
-
-    <p class="notice">
-      Le funzioni operative verranno attivate progressivamente.
-    </p>
-
-  </section>
-
-</main>
-
-<footer>PORTALE GOVERNO ALTHERION · ACCESSO RISERVATO</footer>
-
+<section id="loginPanel" class="panel">
+<h2>Accesso al portale</h2><p class="notice">Inserisci le credenziali del tuo account autorizzato.</p>
+<form id="loginForm">
+<label for="loginMode">Tipo di accesso</label><select id="loginMode"><option value="istituzionale">Accesso istituzionale</option><option value="direttore">Direttore attività</option></select>
+<div id="emailGroup"><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+<div id="accessCodeGroup" hidden><label for="accessCode">Codice attività</label><input id="accessCode" type="text" autocomplete="username"></div>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button class="full" type="submit">ACCEDI AL SISTEMA</button></form><div id="message" role="status"></div>
+</section>
+<section id="dashboard" class="panel hidden">
+<div class="topbar"><div><div class="logo">AREA RISERVATA</div><h2 id="welcome">Benvenuto</h2></div><button id="logoutButton">ESCI</button></div>
+<div class="role"><h3 id="roleTitle">Ruolo</h3><p id="roleDescription" class="notice"></p></div>
+<h2>Menu del tuo dipartimento</h2><div id="modules" class="module-grid"></div>
+<div id="moduleContent"><h3>Benvenuto nel portale</h3><p class="notice">Seleziona una voce del menu.</p></div>
+</section>
+</main><footer>PORTALE GOVERNO ALTHERION · ACCESSO RISERVATO</footer>
 <script>
 (() => {
-  const config = window.ALTHERION_CONFIG;
-
-  const loginPanel = document.getElementById("loginPanel");
-  const dashboard = document.getElementById("dashboard");
-  const message = document.getElementById("message");
-  const modulesBox = document.getElementById("modules");
-  const moduleContent = document.getElementById("moduleContent");
-
-  const loginMode = document.getElementById("loginMode");
-  const email = document.getElementById("email");
-  const accessCode = document.getElementById("accessCode");
-  const passwordInput = document.getElementById("password");
-
-  if (!config || !config.SUPABASE_URL ||
-      !config.SUPABASE_ANON_KEY || !window.supabase) {
-    message.textContent =
-      "Configurazione non trovata. Controllare config.js.";
-    return;
+ const config=window.ALTHERION_CONFIG, $=id=>document.getElementById(id);
+ const loginPanel=$("loginPanel"),dashboard=$("dashboard"),message=$("message"),modulesBox=$("modules"),moduleContent=$("moduleContent");
+ const loginMode=$("loginMode"),email=$("email"),accessCode=$("accessCode"),passwordInput=$("password");
+ if(!config?.SUPABASE_URL||!config?.SUPABASE_ANON_KEY||!window.supabase){message.textContent="Configurazione non trovata. Controllare config.js.";return}
+ const client=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_ANON_KEY);
+ const roleNames={governo:"Governo",finanze:"Dipartimento delle Finanze",lavoro:"Dipartimento del Lavoro",direttore:"Direttore attività",cittadino:"Portale Cittadino"};
+ const roleDescriptions={governo:"Pannello amministrativo riservato al Governo.",finanze:"Area del Dipartimento delle Finanze.",lavoro:"Area del Dipartimento del Lavoro.",direttore:"Gestione della propria attività.",cittadino:"Area personale del cittadino."};
+ const menus={governo:["Amministrazione","Finanze","Lavoro","Attività","Cittadini"],finanze:["Attività e licenze","Attività attive","Dichiarazioni","Tasse","Fondi aziendali"],lavoro:["Dipendenti","Disoccupati","NASpI","Buste paga"],direttore:["La mia attività","Dipendenti","Fatturato","Buste paga"],cittadino:["Domanda NASpI","Stato delle richieste","Profilo personale"]};
+ let currentRole=null;
+ function updateLoginMode(){let d=loginMode.value==="direttore";$("emailGroup").hidden=d;$("accessCodeGroup").hidden=!d;email.required=!d;accessCode.required=d;email.disabled=d;accessCode.disabled=!d}
+ loginMode.addEventListener("change",updateLoginMode);updateLoginMode();
+ function el(tag,cls,text){let n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+ async function openTaxRates(){
+  moduleContent.replaceChildren(el("h3",null,"Aliquote fiscali"),el("p","notice","Modifica le percentuali fiscali per categoria."));
+  let status=el("p","notice","Caricamento..."),list=el("div");moduleContent.append(status,list);
+  try{let {data,error}=await client.from("tax_rates").select("id,category,rate_percent").order("category");if(error)throw error;
+   if(!data?.length){status.textContent="Nessuna aliquota presente.";return}status.textContent="";
+   data.forEach(r=>{let row=el("div","tax-row"),name=el("strong",null,r.category),input=el("input");input.type="number";input.min=0;input.max=100;input.step=".01";input.value=r.rate_percent;
+    let b=el("button",null,"Salva");b.onclick=async()=>{let v=Number(input.value);if(!Number.isFinite(v)||v<0||v>100){alert("Inserisci un valore tra 0 e 100.");return}b.disabled=true;try{let {error}=await client.from("tax_rates").update({rate_percent:v,updated_at:new Date().toISOString()}).eq("id",r.id);if(error)throw error;alert("Aliquota salvata.")}catch(e){alert("Errore: "+e.message)}finally{b.disabled=false}};row.append(name,input,b);list.append(row)})
+  }catch(e){status.textContent="Errore: "+e.message}
+ }
+ async function openDeclarations(){
+  moduleContent.replaceChildren(el("h3",null,"Dichiarazioni settimanali"),el("p","notice","Controlla e valuta le dichiarazioni inviate dalle attività."));
+  let status=el("p","notice","Caricamento..."),list=el("div");moduleContent.append(status,list);
+  try{let {data:u,error:ue}=await client.auth.getUser();if(ue||!u.user)throw Error("Sessione non valida.");
+   let {data:rows,error}=await client.from("weekly_revenue").select("id,business_id,week_start,week_end,revenue,tax_amount,status,declared_at,review_status,rejection_reason").order("week_start",{ascending:false});if(error)throw error;
+   if(!rows?.length){status.textContent="Non ci sono ancora dichiarazioni da esaminare.";return}
+   let ids=[...new Set(rows.map(x=>x.business_id).filter(Boolean))],{data:bs,error:be}=await client.from("businesses").select("id,name,category,director_name").in("id",ids);if(be)throw be;
+   let bm=new Map((bs||[]).map(b=>[b.id,b]));status.textContent="Dichiarazioni trovate: "+rows.length;
+   rows.forEach(r=>{let b=bm.get(r.business_id),card=el("div","role"),name=el("h3",null,b?.name||"Attività non trovata");
+    let money=n=>Number(n||0).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2});
+    let details=el("p","notice",`Direttore: ${b?.director_name||"—"} | Categoria: ${b?.category||"—"} | Settimana: ${r.week_start||"—"} – ${r.week_end||"—"} | Fatturato: $${money(r.revenue)} | Tasse: $${money(r.tax_amount)} | Revisione: ${r.review_status||"in_attesa"} | Pagamento: ${r.status||"in_attesa"}`);
+    card.append(name,details);if(r.rejection_reason)card.append(el("p","notice","Motivo precedente: "+r.rejection_reason));
+    if(r.review_status!=="accettata"){let actions=el("div","actions"),a=el("button",null,"Approva dichiarazione"),d=el("button","danger","Respingi dichiarazione");
+     a.onclick=()=>review(r,a,d,"accettata");d.onclick=()=>{let reason=prompt("Motivo obbligatorio del rifiuto:");if(reason===null)return;if(!reason.trim()){alert("Inserisci il motivo.");return}review(r,a,d,"respinta",reason.trim())};actions.append(a,d);card.append(actions)
+    }else card.append(el("p","notice","Dichiarazione approvata: revisione bloccata."));list.append(card)
+   });
+   async function review(r,a,d,state,reason=null){if(state==="accettata"&&!confirm("Confermi l'approvazione?"))return;a.disabled=d.disabled=true;let patch={review_status:state,rejection_reason:reason,reviewed_by:u.user.id,reviewed_at:new Date().toISOString()};if(state==="accettata")patch.status="da_pagare";
+    let {error}=await client.from("weekly_revenue").update(patch).eq("id",r.id);if(error){alert("Errore: "+error.message);a.disabled=d.disabled=false;return}await openDeclarations()}
+  }catch(e){status.textContent="Errore nel caricamento: "+e.message}
+ }
+ async function openBusinesses(){moduleContent.replaceChildren(el("h3",null,"Attività attive"));let s=el("p","notice","Caricamento...");moduleContent.append(s);try{let {data,error}=await client.from("businesses").select("name,category,director_name,license_code,status").order("name");if(error)throw error;let active=(data||[]).filter(x=>x.status==="attiva");s.remove();if(!active.length)moduleContent.append(el("p","notice","Non ci sono attività attive."));active.forEach(b=>moduleContent.append(el("div","role",`${b.name} | ${b.category} | Direttore: ${b.director_name||"—"} | Licenza: ${b.license_code||"—"}`)))}catch(e){s.textContent="Errore: "+e.message}}
+ function registrationForm(){
+  moduleContent.innerHTML=`<h3>Registrazione nuova attività</h3><p class="notice">Inserisci i dati dell'attività e del direttore.</p>
+  <form id="businessForm">
+  <label>Nome attività</label><input id="businessName" required>
+  <label>Categoria</label><select id="businessCategory" required><option value="">Seleziona</option><option value="locale">Locale</option><option value="bar">Bar</option><option value="pub">Pub</option><option value="tabacchi">Tabacchi</option><option value="concessionario">Concessionario</option><option value="concessionario_meccanico">Concessionario + meccanico</option><option value="meccanico">Meccanico</option><option value="armeria">Armeria</option><option value="altro">Altro</option></select>
+  <label>Nome direttore</label><input id="directorName" required><label>Cognome direttore</label><input id="directorSurname" required>
+  <label>Data di nascita del direttore</label><input id="directorBirthDate" type="date" required>
+  <label>Telefono</label><input id="businessPhone" type="tel"><label>Data apertura</label><input id="openingDate" type="date">
+  <button class="full" type="submit">CREA ATTIVITÀ E CREDENZIALI</button></form><div id="businessMessage" role="status"></div><div id="businessResult"></div>`;
+  $("businessForm").onsubmit=async ev=>{ev.preventDefault();let btn=ev.submitter,status=$("businessMessage"),out=$("businessResult");btn.disabled=true;status.textContent="Creazione in corso...";out.replaceChildren();
+   try{let {data,error}=await client.functions.invoke("crea-direttore",{body:{business_name:$("businessName").value.trim(),category:$("businessCategory").value,director_name:$("directorName").value.trim(),director_surname:$("directorSurname").value.trim(),director_birth_date:$("directorBirthDate").value,phone:$("businessPhone").value.trim(),opening_date:$("openingDate").value||null}});
+    if(error)throw error;if(!data?.success)throw Error(data?.error||"La funzione non ha confermato la creazione.");
+    status.textContent="Attività creata correttamente.";let c=el("div","role"),h=el("h3",null,"Credenziali generate");c.append(h);
+    [["Attività",data.business?.name],["Categoria",data.business?.category],["Licenza",data.business?.license_code],["Codice fiscale aziendale",data.business?.company_tax_code],["Codice attività",data.business?.access_code],["Direttore",data.director?.name],["Password direttore",data.director?.password]].forEach(([k,v])=>c.append(el("p","notice",k+": "+(v||"—"))));
+    c.append(el("p","notice","Conserva e consegna le credenziali al direttore in modo sicuro."));out.append(c);$("businessForm").reset()
+   }catch(e){console.error(e);status.textContent="Creazione non riuscita: "+(e.message||"errore sconosciuto")+". Controllare i registri della funzione crea-direttore."}finally{btn.disabled=false}
   }
-
-  const client = window.supabase.createClient(
-    config.SUPABASE_URL,
-    config.SUPABASE_ANON_KEY
-  );
-
-  const roleNames = {
-    governo: "Governo",
-    finanze: "Dipartimento delle Finanze",
-    lavoro: "Dipartimento del Lavoro",
-    direttore: "Direttore attività",
-    cittadino: "Portale Cittadino"
-  };
-
-  const roleDescriptions = {
-    governo: "Pannello amministrativo riservato al Governo.",
-    finanze: "Area del Dipartimento delle Finanze.",
-    lavoro: "Area del Dipartimento del Lavoro.",
-    direttore: "Gestione della propria attività.",
-    cittadino: "Area personale del cittadino."
-  };
-
-  const modules = {
-    governo: [
-      "Amministrazione",
-      "Finanze",
-      "Lavoro",
-      "Attività",
-      "Cittadini"
-    ],
-    finanze: [
-      "Attività e licenze",
-      "Attività attive",
-      "Dichiarazioni",
-      "Tasse",
-      "Fondi aziendali"
-    ],
-    lavoro: [
-      "Dipendenti",
-      "Disoccupati",
-      "NASpI",
-      "Buste paga"
-    ],
-    direttore: [
-      "La mia attività",
-      "Dipendenti",
-      "Fatturato",
-      "Buste paga"
-    ],
-    cittadino: [
-      "Domanda NASpI",
-      "Stato delle richieste",
-      "Profilo personale"
-    ]
-  };
-
-  function updateLoginMode() {
-    const isDirector = loginMode.value === "direttore";
-
-    document.getElementById("emailGroup").hidden = isDirector;
-    document.getElementById("accessCodeGroup").hidden = !isDirector;
-
-    email.required = !isDirector;
-    accessCode.required = isDirector;
-
-    email.disabled = isDirector;
-    accessCode.disabled = !isDirector;
-  }
-
-  loginMode.addEventListener("change", updateLoginMode);
-  updateLoginMode();
-
-  async function openTaxRates() {
-    moduleContent.replaceChildren();
-
-    const title = document.createElement("h3");
-    title.textContent = "Aliquote fiscali";
-
-    const description = document.createElement("p");
-    description.className = "notice";
-    description.textContent =
-      "Modifica la percentuale fiscale per ogni categoria di attività.";
-
-    const list = document.createElement("div");
-    const status = document.createElement("p");
-    status.className = "notice";
-
-    moduleContent.append(title, description, list, status);
-    status.textContent = "Caricamento aliquote...";
-
-    try {
-      const { data, error } = await client
-        .from("tax_rates")
-        .select("id, category, rate_percent")
-        .order("category");
-
-      if (error) throw error;
-
-      list.replaceChildren();
-
-      if (!data || data.length === 0) {
-        status.textContent = "Non sono presenti aliquote fiscali.";
-        return;
-      }
-
-      status.textContent = "";
-
-      data.forEach(rate => {
-        const row = document.createElement("div");
-        row.className = "tax-row";
-
-        const category = document.createElement("strong");
-        category.textContent = rate.category;
-
-        const input = document.createElement("input");
-        input.type = "number";
-        input.min = "0";
-        input.max = "100";
-        input.step = "0.01";
-        input.value = rate.rate_percent;
-        input.setAttribute("aria-label", "Aliquota " + rate.category);
-
-        const saveButton = document.createElement("button");
-        saveButton.type = "button";
-        saveButton.textContent = "Salva";
-
-        saveButton.addEventListener("click", async () => {
-          const value = Number(input.value);
-
-          if (!Number.isFinite(value) || value < 0 || value > 100) {
-            alert("Inserisci una percentuale compresa tra 0 e 100.");
-            return;
-          }
-
-          saveButton.disabled = true;
-          saveButton.textContent = "Salvataggio...";
-
-          try {
-            const { error: updateError } = await client
-              .from("tax_rates")
-              .update({
-                rate_percent: value,
-                updated_at: new Date().toISOString()
-              })
-              .eq("id", rate.id);
-
-            if (updateError) throw updateError;
-
-            rate.rate_percent = value;
-            alert("Aliquota di " + rate.category + " salvata correttamente.");
-
-          } catch (error) {
-            console.error("Errore salvataggio aliquota:", error);
-            alert("Errore nel salvataggio: " + error.message);
-          } finally {
-            saveButton.disabled = false;
-            saveButton.textContent = "Salva";
-          }
-        });
-
-        row.append(category, input, saveButton);
-        list.appendChild(row);
-      });
-
-    } catch (error) {
-      console.error("Errore caricamento aliquote:", error);
-      status.textContent =
-        "Errore nel caricamento delle aliquote: " + error.message;
-    }
-  }
-
-
-  async function openDeclarations() {
-    moduleContent.replaceChildren();
-
-    const title = document.createElement("h3");
-    title.textContent = "Dichiarazioni settimanali";
-
-    const description = document.createElement("p");
-    description.className = "notice";
-    description.textContent =
-      "Controlla il fatturato dichiarato dalle attività. Puoi approvare una dichiarazione oppure respingerla indicando il motivo.";
-
-    const status = document.createElement("p");
-    status.className = "notice";
-    status.textContent = "Caricamento dichiarazioni...";
-
-    const list = document.createElement("div");
-    moduleContent.append(title, description, status, list);
-
-    try {
-      const { data: userData, error: userError } = await client.auth.getUser();
-      if (userError || !userData.user) {
-        throw new Error("Sessione non valida. Esci e accedi di nuovo.");
-      }
-
-      const { data: declarations, error } = await client
-        .from("weekly_revenue")
-        .select("id, business_id, week_start, week_end, revenue, tax_amount, status, declared_at, review_status, rejection_reason")
-        .order("week_start", { ascending: false });
-
-      if (error) throw error;
-
-      list.replaceChildren();
-
-      if (!declarations || declarations.length === 0) {
-        status.textContent = "Non ci sono ancora dichiarazioni da esaminare.";
-        return;
-      }
-
-      const businessIds = [...new Set(declarations.map(item => item.business_id).filter(Boolean))];
-      const { data: businesses, error: businessesError } = await client
-        .from("businesses")
-        .select("id, name, category, director_name")
-        .in("id", businessIds);
-
-      if (businessesError) throw businessesError;
-
-      const businessMap = new Map((businesses || []).map(item => [item.id, item]));
-      status.textContent = "Dichiarazioni trovate: " + declarations.length;
-
-      declarations.forEach(declaration => {
-        const business = businessMap.get(declaration.business_id);
-        const card = document.createElement("div");
-        card.className = "role";
-
-        const heading = document.createElement("h3");
-        heading.textContent = business?.name || "Attività non trovata";
-
-        const details = document.createElement("p");
-        details.className = "notice";
-
-        const start = declaration.week_start || "—";
-        const end = declaration.week_end || "—";
-        const revenue = Number(declaration.revenue || 0).toLocaleString("it-IT", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        });
-        const taxes = Number(declaration.tax_amount || 0).toLocaleString("it-IT", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        });
-
-        details.textContent =
-          "Direttore: " + (business?.director_name || "—") +
-          " | Categoria: " + (business?.category || "—") +
-          " | Settimana: " + start + " – " + end +
-          " | Fatturato: $" + revenue +
-          " | Tasse calcolate: $" + taxes +
-          " | Revisione: " + (declaration.review_status || "in_attesa") +
-          " | Pagamento: " + (declaration.status || "in_attesa");
-
-        card.append(heading, details);
-
-        if (declaration.declared_at) {
-          const declared = document.createElement("p");
-          declared.className = "notice";
-          declared.textContent = "Data dichiarazione: " +
-            new Date(declaration.declared_at).toLocaleString("it-IT");
-          card.appendChild(declared);
-        }
-
-        if (declaration.rejection_reason) {
-          const reason = document.createElement("p");
-          reason.className = "notice";
-          reason.textContent = "Motivo del rifiuto precedente: " + declaration.rejection_reason;
-          card.appendChild(reason);
-        }
-
-        if (declaration.review_status !== "accettata") {
-          const actions = document.createElement("div");
-          actions.style.display = "flex";
-          actions.style.flexWrap = "wrap";
-          actions.style.gap = "10px";
-          actions.style.marginTop = "14px";
-
-          const approveButton = document.createElement("button");
-          approveButton.type = "button";
-          approveButton.textContent = "Approva dichiarazione";
-
-          approveButton.addEventListener("click", async () => {
-            if (!confirm("Confermi l'approvazione? Le tasse saranno segnate come da pagare.")) return;
-
-            approveButton.disabled = true;
-            rejectButton.disabled = true;
-
-            const { error: updateError } = await client
-              .from("weekly_revenue")
-              .update({
-                review_status: "accettata",
-                status: "da_pagare",
-                rejection_reason: null,
-                reviewed_by: userData.user.id,
-                reviewed_at: new Date().toISOString()
-              })
-              .eq("id", declaration.id);
-
-            if (updateError) {
-              alert("Errore durante l'approvazione: " + updateError.message);
-              approveButton.disabled = false;
-              rejectButton.disabled = false;
-              return;
-            }
-
-            alert("Dichiarazione approvata.");
-            await openDeclarations();
-          });
-
-          const rejectButton = document.createElement("button");
-          rejectButton.type = "button";
-          rejectButton.textContent = "Respingi dichiarazione";
-          rejectButton.style.background = "#8b3030";
-          rejectButton.style.color = "#fff";
-
-          rejectButton.addEventListener("click", async () => {
-            const reason = prompt("Inserisci il motivo del rifiuto (obbligatorio):");
-            if (reason === null) return;
-            if (!reason.trim()) {
-              alert("Devi indicare il motivo del rifiuto.");
-              return;
-            }
-
-            approveButton.disabled = true;
-            rejectButton.disabled = true;
-
-            const { error: updateError } = await client
-              .from("weekly_revenue")
-              .update({
-                review_status: "respinta",
-                rejection_reason: reason.trim(),
-                reviewed_by: userData.user.id,
-                reviewed_at: new Date().toISOString()
-              })
-              .eq("id", declaration.id);
-
-            if (updateError) {
-              alert("Errore durante il rifiuto: " + updateError.message);
-              approveButton.disabled = false;
-              rejectButton.disabled = false;
-              return;
-            }
-
-            alert("Dichiarazione respinta. Il direttore potrà correggerla e inviarla nuovamente.");
-            await openDeclarations();
-          });
-
-          actions.append(approveButton, rejectButton);
-          card.appendChild(actions);
-        } else {
-          const locked = document.createElement("p");
-          locked.className = "notice";
-          locked.textContent = "Dichiarazione approvata: revisione bloccata.";
-          card.appendChild(locked);
-        }
-
-        list.appendChild(card);
-      });
-    } catch (error) {
-      console.error("Errore caricamento dichiarazioni:", error);
-      status.textContent = "Errore nel caricamento: " + (error.message || "errore sconosciuto");
-    }
-  }
-
-  async function openModule(name) {
-    moduleContent.replaceChildren();
-
-    if (name === "Tasse") {
-      await openTaxRates();
-      return;
-    }
-
-    if (name === "Dichiarazioni") {
-      await openDeclarations();
-      return;
-    }
-
-    if (name === "Attività attive") {
-      const title = document.createElement("h3");
-      title.textContent = "Attività attive";
-
-      const loading = document.createElement("p");
-      loading.textContent = "Caricamento attività...";
-
-      moduleContent.append(title, loading);
-
-      try {
-        const { data, error } = await client
-          .from("businesses")
-          .select("id, name, category, director_name, license_code, status")
-          .order("name");
-
-        if (error) throw error;
-
-        loading.remove();
-
-        const activeBusinesses = (data || []).filter(
-          business => business.status === "attiva"
-        );
-
-        if (activeBusinesses.length === 0) {
-          const empty = document.createElement("p");
-          empty.className = "notice";
-          empty.textContent = "Non ci sono ancora attività attive.";
-          moduleContent.append(empty);
-          return;
-        }
-
-        activeBusinesses.forEach(business => {
-          const card = document.createElement("div");
-          card.className = "role";
-
-          const businessName = document.createElement("h3");
-          businessName.textContent = business.name;
-
-          const details = document.createElement("p");
-          details.className = "notice";
-          details.textContent =
-            "Categoria: " + business.category +
-            " | Direttore: " + business.director_name +
-            " | Licenza: " + (business.license_code || "Non disponibile");
-
-          card.append(businessName, details);
-          moduleContent.append(card);
-        });
-
-      } catch (error) {
-        loading.remove();
-
-        const errorMessage = document.createElement("p");
-        errorMessage.className = "notice";
-        errorMessage.textContent =
-          "Errore: " + (error.message || "Impossibile caricare le attività.");
-
-        moduleContent.append(errorMessage);
-        console.error("Errore Attività attive:", error);
-      }
-
-      return;
-    }
-
-    if (name !== "Attività e licenze") {
-      const title = document.createElement("h3");
-      title.textContent = name;
-
-      const description = document.createElement("p");
-      description.className = "notice";
-      description.textContent =
-        "Questa sezione verrà attivata nei prossimi passaggi.";
-
-      moduleContent.append(title, description);
-      return;
-    }
-
-    moduleContent.innerHTML = `
-      <h3>Registrazione nuova attività</h3>
-      <p class="notice">
-        Compila i dati per creare l'attività e l'account del direttore.
-      </p>
-
-      <form id="businessForm">
-        <label>Nome attività</label>
-        <input id="businessName" required>
-
-        <label>Categoria attività</label>
-        <select id="businessCategory" required>
-          <option value="">Seleziona categoria</option>
-          <option value="locale">Locale</option>
-          <option value="bar">Bar</option>
-          <option value="pub">Pub</option>
-          <option value="tabacchi">Tabacchi</option>
-          <option value="concessionario">Concessionario</option>
-          <option value="concessionario_meccanico">Concessionario + meccanico</option>
-          <option value="meccanico">Meccanico</option>
-          <option value="armeria">Armeria</option>
-          <option value="altro">Altro</option>
-        </select>
-
-        <label>Nome direttore</label>
-        <input id="directorName" required>
-
-        <label>Cognome direttore</label>
-        <input id="directorSurname" required>
-
-        <label>Telefono</label>
-        <input id="businessPhone" type="tel">
-
-        <label>Data apertura</label>
-        <input id="openingDate" type="date">
-
-        <button class="full" type="submit">
-          CREA ATTIVITÀ E CREDENZIALI
-        </button>
-      </form>
-
-      <div id="businessMessage" role="status"></div>
-      <div id="businessResult"></div>
-    `;
-
-    document.getElementById("businessForm").addEventListener(
-      "submit",
-      async event => {
-        event.preventDefault();
-
-        const result = document.getElementById("businessResult");
-        const status = document.getElementById("businessMessage");
-        const submitButton = event.submitter;
-
-        submitButton.disabled = true;
-        status.textContent = "Creazione attività in corso...";
-        result.replaceChildren();
-
-        try {
-          const { data, error } = await client.functions.invoke(
-            "crea-direttore",
-            {
-              body: {
-                business_name:
-                  document.getElementById("businessName").value.trim(),
-                category:
-                  document.getElementById("businessCategory").value,
-                director_name:
-                  document.getElementById("directorName").value.trim(),
-                director_surname:
-                  document.getElementById("directorSurname").value.trim(),
-                phone:
-                  document.getElementById("businessPhone").value.trim(),
-                opening_date:
-                  document.getElementById("openingDate").value || null
-              }
-            }
-          );
-
-          if (error || !data?.success) {
-            console.error("Errore creazione attività:", error, data);
-            status.textContent =
-              data?.error || "Creazione non riuscita. Controlla i dati e riprova.";
-            return;
-          }
-
-          status.textContent = "Attività creata correttamente.";
-
-          const card = document.createElement("div");
-          card.className = "role";
-
-          const heading = document.createElement("h3");
-          heading.textContent = "Credenziali generate";
-
-          const details = [
-            ["Attività", data.business.name],
-            ["Categoria", data.business.category],
-            ["Licenza", data.business.license_code],
-            ["Codice fiscale aziendale", data.business.company_tax_code],
-            ["Codice attività", data.business.access_code],
-            ["Direttore", data.director.name],
-            ["Password direttore", data.director.password]
-          ];
-
-          card.appendChild(heading);
-
-          details.forEach(([label, value]) => {
-            const line = document.createElement("p");
-            line.className = "notice";
-            line.textContent = label + ": " + (value || "—");
-            card.appendChild(line);
-          });
-
-          const warning = document.createElement("p");
-          warning.className = "notice";
-          warning.textContent =
-            "IMPORTANTE: consegna al direttore il codice attività e la password. Conserva queste credenziali in modo sicuro.";
-          card.appendChild(warning);
-
-          result.appendChild(card);
-          document.getElementById("businessForm").reset();
-
-        } catch (error) {
-          console.error(error);
-          status.textContent =
-            "Errore di connessione. Riprova tra qualche momento.";
-        } finally {
-          submitButton.disabled = false;
-        }
-      }
-    );
-  }
-
-  async function showDashboard(session) {
-    message.textContent = "Verifica autorizzazioni in corso...";
-
-    const { data: profile, error } = await client
-      .from("profiles")
-      .select("display_name, role")
-      .eq("id", session.user.id)
-      .maybeSingle();
-
-    if (error || !profile || !roleNames[profile.role]) {
-      console.error("Errore verifica profilo:", error, profile);
-
-      await client.auth.signOut();
-      dashboard.classList.add("hidden");
-      loginPanel.classList.remove("hidden");
-      message.textContent =
-        "Profilo non trovato o ruolo non autorizzato. Contatta il Governo.";
-      return;
-    }
-
-    document.getElementById("welcome").textContent =
-      "Benvenuto, " + (profile.display_name || "utente");
-
-    document.getElementById("roleTitle").textContent =
-      roleNames[profile.role];
-
-    document.getElementById("roleDescription").textContent =
-      roleDescriptions[profile.role];
-
-    modulesBox.replaceChildren();
-
-    const allowedModules = modules[profile.role] || [];
-
-    allowedModules.forEach(name => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "module-button";
-      button.textContent = name;
-
-      const detail = document.createElement("small");
-      detail.textContent = "Apri sezione";
-      button.appendChild(detail);
-
-      button.addEventListener("click", () => openModule(name));
-      modulesBox.appendChild(button);
-    });
-
-    moduleContent.replaceChildren();
-
-    const welcomeTitle = document.createElement("h3");
-    welcomeTitle.textContent = "Area " + roleNames[profile.role];
-
-    const welcomeText = document.createElement("p");
-    welcomeText.className = "notice";
-    welcomeText.textContent =
-      "Seleziona una voce del menu per accedere alla sezione.";
-
-    moduleContent.append(welcomeTitle, welcomeText);
-
-    loginPanel.classList.add("hidden");
-    dashboard.classList.remove("hidden");
-    message.textContent = "";
-  }
-
-  document.getElementById("loginForm").addEventListener(
-    "submit",
-    async event => {
-      event.preventDefault();
-      message.textContent = "Accesso in corso...";
-
-      const password = passwordInput.value;
-
-      try {
-        if (loginMode.value === "direttore") {
-          const { data, error } = await client.functions.invoke(
-            "login-direttore",
-            {
-              body: {
-                access_code: accessCode.value.trim(),
-                password: password
-              }
-            }
-          );
-
-          if (error || !data?.session) {
-            console.error("Errore login direttore:", error, data);
-            message.textContent =
-              "Accesso non riuscito. Controlla codice attività e password.";
-            return;
-          }
-
-          const { data: sessionData, error: sessionError } =
-            await client.auth.setSession({
-              access_token: data.session.access_token,
-              refresh_token: data.session.refresh_token
-            });
-
-          if (sessionError || !sessionData.session) {
-            console.error("Errore sessione:", sessionError);
-            message.textContent =
-              "Errore durante l'apertura della sessione.";
-            return;
-          }
-
-          await showDashboard(sessionData.session);
-          return;
-        }
-
-        const { data, error } = await client.auth.signInWithPassword({
-          email: email.value.trim(),
-          password
-        });
-
-        if (error) {
-          console.error("Errore accesso istituzionale:", error);
-          message.textContent =
-            "Accesso non riuscito. Controlla email e password.";
-          return;
-        }
-
-        await showDashboard(data.session);
-
-      } catch (error) {
-        console.error("Errore durante l'accesso:", error);
-        message.textContent =
-          "Problema di connessione. Riprova tra qualche momento.";
-      }
-    }
-  );
-
-  document.getElementById("logoutButton").addEventListener(
-    "click",
-    async () => {
-      await client.auth.signOut();
-      dashboard.classList.add("hidden");
-      loginPanel.classList.remove("hidden");
-      document.getElementById("loginForm").reset();
-      updateLoginMode();
-      message.textContent = "Sei uscito dal portale.";
-    }
-  );
-
-  client.auth.getSession().then(({ data, error }) => {
-    if (error) {
-      console.error("Errore recupero sessione:", error);
-      return;
-    }
-
-    if (data.session) {
-      showDashboard(data.session);
-    }
-  });
-
+ }
+ async function openModule(name){
+  if(name==="Tasse")return openTaxRates();if(name==="Dichiarazioni")return openDeclarations();if(name==="Attività attive")return openBusinesses();if(name==="Attività e licenze")return registrationForm();
+  moduleContent.replaceChildren(el("h3",null,name),el("p","notice","Questa sezione non è ancora collegata alle operazioni del database. Non inserire dati reali finché il relativo modulo non sarà collaudato."));
+ }
+ async function showDashboard(session){
+  let {data:p,error}=await client.from("profiles").select("display_name,role").eq("id",session.user.id).maybeSingle();
+  if(error||!p||!roleNames[p.role]){await client.auth.signOut();dashboard.classList.add("hidden");loginPanel.classList.remove("hidden");message.textContent="Profilo non trovato o ruolo non autorizzato.";return}
+  currentRole=p.role;$("welcome").textContent="Benvenuto, "+(p.display_name||"utente");$("roleTitle").textContent=roleNames[p.role];$("roleDescription").textContent=roleDescriptions[p.role];modulesBox.replaceChildren();
+  (menus[p.role]||[]).forEach(n=>{let b=el("button","module-button",n),small=el("small",null,"Apri sezione");b.append(small);b.onclick=()=>openModule(n);modulesBox.append(b)});
+  moduleContent.replaceChildren(el("h3",null,"Area "+roleNames[p.role]),el("p","notice","Seleziona una voce del menu."));loginPanel.classList.add("hidden");dashboard.classList.remove("hidden");message.textContent=""
+ }
+ $("loginForm").onsubmit=async ev=>{ev.preventDefault();message.textContent="Accesso in corso...";try{
+  if(loginMode.value==="direttore"){let {data,error}=await client.functions.invoke("login-direttore",{body:{access_code:accessCode.value.trim(),password:passwordInput.value}});if(error)throw error;if(!data?.session)throw Error("Codice attività o password non corretti.");let {data:s,error:se}=await client.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});if(se)throw se;await showDashboard(s.session)}
+  else{let {data,error}=await client.auth.signInWithPassword({email:email.value.trim(),password:passwordInput.value});if(error)throw error;await showDashboard(data.session)}
+ }catch(e){console.error(e);message.textContent="Accesso non riuscito: "+e.message}};
+ $("logoutButton").onclick=async()=>{await client.auth.signOut();dashboard.classList.add("hidden");loginPanel.classList.remove("hidden");$("loginForm").reset();updateLoginMode();message.textContent="Sei uscito dal portale."};
+ client.auth.getSession().then(({data,error})=>{if(error)console.error(error);if(data?.session)showDashboard(data.session)});
 })();
 </script>
-
-</body>
-</html>
+</body></html>
