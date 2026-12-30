@@ -376,11 +376,208 @@ footer{text-align:center;color:#756e61;padding:25px;font-size:12px}
     }
   }
 
+
+  async function openDeclarations() {
+    moduleContent.replaceChildren();
+
+    const title = document.createElement("h3");
+    title.textContent = "Dichiarazioni settimanali";
+
+    const description = document.createElement("p");
+    description.className = "notice";
+    description.textContent =
+      "Controlla il fatturato dichiarato dalle attività. Puoi approvare una dichiarazione oppure respingerla indicando il motivo.";
+
+    const status = document.createElement("p");
+    status.className = "notice";
+    status.textContent = "Caricamento dichiarazioni...";
+
+    const list = document.createElement("div");
+    moduleContent.append(title, description, status, list);
+
+    try {
+      const { data: userData, error: userError } = await client.auth.getUser();
+      if (userError || !userData.user) {
+        throw new Error("Sessione non valida. Esci e accedi di nuovo.");
+      }
+
+      const { data: declarations, error } = await client
+        .from("weekly_revenue")
+        .select("id, business_id, week_start, week_end, revenue, tax_amount, status, declared_at, review_status, rejection_reason")
+        .order("week_start", { ascending: false });
+
+      if (error) throw error;
+
+      list.replaceChildren();
+
+      if (!declarations || declarations.length === 0) {
+        status.textContent = "Non ci sono ancora dichiarazioni da esaminare.";
+        return;
+      }
+
+      const businessIds = [...new Set(declarations.map(item => item.business_id).filter(Boolean))];
+      const { data: businesses, error: businessesError } = await client
+        .from("businesses")
+        .select("id, name, category, director_name")
+        .in("id", businessIds);
+
+      if (businessesError) throw businessesError;
+
+      const businessMap = new Map((businesses || []).map(item => [item.id, item]));
+      status.textContent = "Dichiarazioni trovate: " + declarations.length;
+
+      declarations.forEach(declaration => {
+        const business = businessMap.get(declaration.business_id);
+        const card = document.createElement("div");
+        card.className = "role";
+
+        const heading = document.createElement("h3");
+        heading.textContent = business?.name || "Attività non trovata";
+
+        const details = document.createElement("p");
+        details.className = "notice";
+
+        const start = declaration.week_start || "—";
+        const end = declaration.week_end || "—";
+        const revenue = Number(declaration.revenue || 0).toLocaleString("it-IT", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        const taxes = Number(declaration.tax_amount || 0).toLocaleString("it-IT", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+
+        details.textContent =
+          "Direttore: " + (business?.director_name || "—") +
+          " | Categoria: " + (business?.category || "—") +
+          " | Settimana: " + start + " – " + end +
+          " | Fatturato: $" + revenue +
+          " | Tasse calcolate: $" + taxes +
+          " | Revisione: " + (declaration.review_status || "in_attesa") +
+          " | Pagamento: " + (declaration.status || "in_attesa");
+
+        card.append(heading, details);
+
+        if (declaration.declared_at) {
+          const declared = document.createElement("p");
+          declared.className = "notice";
+          declared.textContent = "Data dichiarazione: " +
+            new Date(declaration.declared_at).toLocaleString("it-IT");
+          card.appendChild(declared);
+        }
+
+        if (declaration.rejection_reason) {
+          const reason = document.createElement("p");
+          reason.className = "notice";
+          reason.textContent = "Motivo del rifiuto precedente: " + declaration.rejection_reason;
+          card.appendChild(reason);
+        }
+
+        if (declaration.review_status !== "accettata") {
+          const actions = document.createElement("div");
+          actions.style.display = "flex";
+          actions.style.flexWrap = "wrap";
+          actions.style.gap = "10px";
+          actions.style.marginTop = "14px";
+
+          const approveButton = document.createElement("button");
+          approveButton.type = "button";
+          approveButton.textContent = "Approva dichiarazione";
+
+          approveButton.addEventListener("click", async () => {
+            if (!confirm("Confermi l'approvazione? Le tasse saranno segnate come da pagare.")) return;
+
+            approveButton.disabled = true;
+            rejectButton.disabled = true;
+
+            const { error: updateError } = await client
+              .from("weekly_revenue")
+              .update({
+                review_status: "accettata",
+                status: "da_pagare",
+                rejection_reason: null,
+                reviewed_by: userData.user.id,
+                reviewed_at: new Date().toISOString()
+              })
+              .eq("id", declaration.id);
+
+            if (updateError) {
+              alert("Errore durante l'approvazione: " + updateError.message);
+              approveButton.disabled = false;
+              rejectButton.disabled = false;
+              return;
+            }
+
+            alert("Dichiarazione approvata.");
+            await openDeclarations();
+          });
+
+          const rejectButton = document.createElement("button");
+          rejectButton.type = "button";
+          rejectButton.textContent = "Respingi dichiarazione";
+          rejectButton.style.background = "#8b3030";
+          rejectButton.style.color = "#fff";
+
+          rejectButton.addEventListener("click", async () => {
+            const reason = prompt("Inserisci il motivo del rifiuto (obbligatorio):");
+            if (reason === null) return;
+            if (!reason.trim()) {
+              alert("Devi indicare il motivo del rifiuto.");
+              return;
+            }
+
+            approveButton.disabled = true;
+            rejectButton.disabled = true;
+
+            const { error: updateError } = await client
+              .from("weekly_revenue")
+              .update({
+                review_status: "respinta",
+                rejection_reason: reason.trim(),
+                reviewed_by: userData.user.id,
+                reviewed_at: new Date().toISOString()
+              })
+              .eq("id", declaration.id);
+
+            if (updateError) {
+              alert("Errore durante il rifiuto: " + updateError.message);
+              approveButton.disabled = false;
+              rejectButton.disabled = false;
+              return;
+            }
+
+            alert("Dichiarazione respinta. Il direttore potrà correggerla e inviarla nuovamente.");
+            await openDeclarations();
+          });
+
+          actions.append(approveButton, rejectButton);
+          card.appendChild(actions);
+        } else {
+          const locked = document.createElement("p");
+          locked.className = "notice";
+          locked.textContent = "Dichiarazione approvata: revisione bloccata.";
+          card.appendChild(locked);
+        }
+
+        list.appendChild(card);
+      });
+    } catch (error) {
+      console.error("Errore caricamento dichiarazioni:", error);
+      status.textContent = "Errore nel caricamento: " + (error.message || "errore sconosciuto");
+    }
+  }
+
   async function openModule(name) {
     moduleContent.replaceChildren();
 
     if (name === "Tasse") {
       await openTaxRates();
+      return;
+    }
+
+    if (name === "Dichiarazioni") {
+      await openDeclarations();
       return;
     }
 
